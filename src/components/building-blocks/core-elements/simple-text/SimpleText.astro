@@ -2,9 +2,10 @@
 import { spaceBeforeAttr } from "@component-utils/spaceBefore.mjs";
 import { renderMarkdownInline } from "@component-utils/markdown";
 import { isNonEmptyString } from "@component-utils/isNonEmptyString";
+import { toText } from "@component-utils/toText";
 
 const {
-  text,
+  text: rawText,
   size = "md",
   alignmentHorizontal = "start",
   spaceBefore = "default",
@@ -14,6 +15,8 @@ const {
   _component,
   ...htmlAttributes
 } = Astro.props;
+
+const text = toText(rawText);
 
 let MarkdownText = renderMarkdownInline(text);
 

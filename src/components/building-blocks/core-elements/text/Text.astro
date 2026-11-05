@@ -2,9 +2,10 @@
 import { spaceBeforeAttr } from "@component-utils/spaceBefore.mjs";
 import { renderMarkdown } from "@component-utils/markdown";
 import { isNonEmptyString } from "@component-utils/isNonEmptyString";
+import { toText } from "@component-utils/toText";
 
 const {
-  text = "",
+  text: rawText = "",
   size,
   alignmentHorizontal = "start",
   spaceBefore = "default",
@@ -15,6 +16,7 @@ const {
   ...htmlAttributes
 } = Astro.props;
 
+const text = toText(rawText);
 const markdownContent = renderMarkdown(text);
 
 const effectiveDataProp = customDataProp ?? (useDefaultEditableBinding ? "text" : null);
