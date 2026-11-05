@@ -297,6 +297,14 @@ export function prepareImageData({
     } else {
       console.warn(`Local image not found for path: ${source}`);
     }
+  } else if (
+    typeof source === "string" &&
+    source.length > 0 &&
+    !/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(source)
+  ) {
+    console.warn(
+      `Image source "${source}" is a bare or relative path that resolves against the page URL and will 404; use /src/assets/... or an absolute URL`
+    );
   }
 
   let finalWidth = imageWidth;

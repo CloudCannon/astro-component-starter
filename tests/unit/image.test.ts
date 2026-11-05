@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getResponsiveWidths,
   heightForWidth,
@@ -133,5 +133,33 @@ describe("prepareImageData (non-local sources)", () => {
     expect(data.finalWidth).toBe(1000);
     expect(data.finalHeight).toBe(500);
     expect(data.useFit).toBeUndefined();
+  });
+});
+
+describe("prepareImageData source warnings", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("warns when the source is a bare or page-relative path", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    prepareImageData({ source: "images/hero.jpg" });
+    prepareImageData({ source: "./hero.jpg" });
+
+    expect(warn).toHaveBeenCalledTimes(2);
+    expect(warn.mock.calls[0][0]).toContain('"images/hero.jpg"');
+  });
+
+  it("stays quiet for absolute, root-relative, fragment and data sources", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    prepareImageData({ source: "https://example.com/pic.jpg" });
+    prepareImageData({ source: "/images/uploaded.png" });
+    prepareImageData({ source: "#sprite" });
+    prepareImageData({ source: "data:image/png;base64,AAAA" });
+    prepareImageData({ source: "" });
+
+    expect(warn).not.toHaveBeenCalled();
   });
 });
