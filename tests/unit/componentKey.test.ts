@@ -17,6 +17,12 @@ describe("pascalToKebab", () => {
     expect(pascalToKebab("CTABanner")).toBe("c-t-a-banner");
   });
 
+  it("splits letter/digit boundaries so a digit never fuses two words", () => {
+    expect(pascalToKebab("TextBlock2col")).toBe("text-block-2-col");
+    expect(pascalToKebab("Hero2Col")).toBe("hero-2-col");
+    expect(pascalToKebab("Faq2Col")).toBe("faq-2-col");
+  });
+
   it("leaves already-kebab-case input unchanged", () => {
     expect(pascalToKebab("hero-center")).toBe("hero-center");
   });
@@ -45,6 +51,12 @@ describe("componentKeyFromPath", () => {
     expect(componentKeyFromPath("building-blocks/core-elements/button/Button.jsx")).toBe(
       "building-blocks/core-elements/button"
     );
+  });
+
+  it("collapses a digit-bearing filename into its matching directory", () => {
+    expect(
+      componentKeyFromPath("page-sections/explainers/text-block-2-col/TextBlock2col.astro")
+    ).toBe("page-sections/explainers/text-block-2-col");
   });
 
   it("accepts extensionless paths", () => {
