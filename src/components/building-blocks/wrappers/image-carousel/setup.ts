@@ -43,6 +43,8 @@ export function setupImageCarousel(carousel: ImageCarouselElement): void {
     duration: 20,
     startIndex: 0,
     skipSnaps: false,
+    container: ".main-track",
+    slides: ".main-slide",
   });
 
   carousel.setAttribute("data-embla-initialized", "true");
