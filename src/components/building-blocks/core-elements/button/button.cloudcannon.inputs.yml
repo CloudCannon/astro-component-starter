@@ -78,3 +78,7 @@ size:
         name: Medium
       - id: lg
         name: Large
+element:
+  type: text
+  hidden: true
+  comment: Rendered tag override (a, button, div) for templates that nest the button in another control.

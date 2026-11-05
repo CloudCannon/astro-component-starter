@@ -4,6 +4,7 @@ description: Mobile navigation that opens as a full-screen menu.
 value:
   _component: navigation/mobile
   logoSource: null
+  logoAlternateSource: null
   logoAlt: null
   navData: []
 preview:

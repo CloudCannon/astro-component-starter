@@ -6,6 +6,13 @@ logoSource:
     resize_style: contain
     width: 1920
     height: 1280
+logoAlternateSource:
+  type: image
+  comment: Logo shown instead when a visitor toggles the site theme.
+  options:
+    resize_style: contain
+    width: 1920
+    height: 1280
 logoAlt:
   type: text
   label: Logo Alt Text
