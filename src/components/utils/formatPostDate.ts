@@ -13,5 +13,6 @@ export function formatPostDate(
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "UTC",
   });
 }
