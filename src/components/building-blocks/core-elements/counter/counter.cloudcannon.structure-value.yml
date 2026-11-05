@@ -6,6 +6,7 @@ value:
   number: 100
   prefix: $
   suffix: M
+  groupDigits: true
   alignmentHorizontal: start
   size: 2xl
 preview:

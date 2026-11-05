@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - A Custom Section with no label takes its anchor id from its first heading, claimed from the same registry headings use, so same-page links resolve and repeated bases get a numeric suffix.
 - Hidden `element` input on Button and a `logoAlternateSource` input on Mobile Navigation, matching the props the components already read.
+- Counter takes a `groupDigits` input; turned off, a figure such as a year renders without thousands separators in both the server render and the count-up.
 
 ### Fixed
 

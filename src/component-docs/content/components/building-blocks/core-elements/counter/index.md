@@ -28,4 +28,8 @@ examples:
       - count-down
     title: Count Down
     size: sm
+  - slugs:
+      - ungrouped-digits
+    title: Ungrouped Digits
+    size: sm
 ---

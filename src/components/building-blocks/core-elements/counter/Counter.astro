@@ -7,6 +7,7 @@ const {
   alignmentHorizontal = "start",
   size = "2xl",
   spaceBefore = "default",
+  groupDigits = true,
   class: className,
   useDefaultEditableBinding: _useDefaultEditableBinding = false,
   _component,
@@ -24,6 +25,7 @@ const decimals = (String(number).split(".")[1] || "").length;
 const formattedTarget = target.toLocaleString(undefined, {
   minimumFractionDigits: decimals,
   maximumFractionDigits: decimals,
+  useGrouping: groupDigits,
 });
 ---
 
@@ -42,6 +44,7 @@ const formattedTarget = target.toLocaleString(undefined, {
       data-start={`${startNumber}`}
       data-duration={`${duration}`}
       data-decimals={`${decimals}`}
+      data-group-digits={`${groupDigits}`}
       aria-live="off"
     >
       {formattedTarget}
@@ -80,11 +83,13 @@ const formattedTarget = target.toLocaleString(undefined, {
       const target = parseFloat(element.dataset.target || "0");
       const duration = parseInt(element.dataset.duration || "2000", 10);
       const decimals = parseInt(element.dataset.decimals || "0", 10);
+      const groupDigits = element.dataset.groupDigits !== "false";
 
       const format = (value: number) =>
         value.toLocaleString(undefined, {
           minimumFractionDigits: decimals,
           maximumFractionDigits: decimals,
+          useGrouping: groupDigits,
         });
 
       // rAF is invisible to the global reduced-motion CSS reset.
