@@ -109,7 +109,7 @@ _structures:
                 uploads: src/assets/images
           imageAlt:
             type: text
-            comment: Accessible description of the cover image. Falls back to the first heading in the card.
+            comment: Accessible description of the cover image. Leave empty to mark the image decorative.
           link:
             type: url
             comment: Where the card goes. A stretched hit area covers the tile; links inside the content (a category badge) stay their own targets. Leave empty for a static card.
