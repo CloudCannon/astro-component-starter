@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- A Custom Section with no label takes its anchor id from its first heading, claimed from the same registry headings use, so same-page links resolve and repeated bases get a numeric suffix.
+- Hidden `element` input on Button and a `logoAlternateSource` input on Mobile Navigation, matching the props the components already read.
+
+### Fixed
+
+- Component keys split on letter/digit boundaries (`TextBlock2col` is `text-block-2-col`), so a digit-bearing component resolves to its directory instead of rendering nothing.
+- Text's first/last-child margin resets no longer use `!important`, so later layers can set an edge margin.
+- Simple Text and Text render a numeric `text` value instead of failing the build.
+- An image `source` that is a bare or page-relative path logs a warning at build instead of 404ing silently.
+- Image Carousel names its Embla container and slide selectors instead of relying on child order.
+
 ## [2.0.0] - 2026-11-04
 
 A big release: a browsable reference site for every component, site-wide
