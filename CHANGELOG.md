@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An image `source` that is a bare or page-relative path logs a warning at build instead of 404ing silently.
 - Image Carousel names its Embla container and slide selectors instead of relying on child order.
 - Post dates render in UTC, so a front-matter date such as `2026-09-03` shows the same day whatever the build machine's time zone.
+- The Custom Section "No background color" docs example sets `backgroundColor: none`; it previously set `base`, so the gallery showed the page background instead of a transparent section.
 
 ## [2.0.0] - 2026-11-04
 
