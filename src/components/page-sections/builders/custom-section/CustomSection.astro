@@ -2,6 +2,11 @@
 import { overlayColor } from "@component-utils/overlayColor";
 import Component from "@component-utils/renderBlock.astro";
 import { resolveImageSource } from "@component-utils/resolveImageSource";
+import {
+  claimSectionId,
+  firstHeadingSlug,
+  firstHeadingSlugFromBlocks,
+} from "@component-utils/sectionAnchor";
 import { slugifyLabel } from "@component-utils/slugify";
 import Image from "@core-elements/image/Image.astro";
 import Video from "@core-elements/video/Video.astro";
@@ -42,11 +47,34 @@ const usesFixedBackground = bgType === "image" && fixed && !!imageSource;
 const patternImageUrl =
   bgType === "pattern" && imageSource ? resolveImageSource(imageSource) : null;
 
-if (!htmlAttributes.id && label) {
-  htmlAttributes.id = slugifyLabel(label);
-}
-
 const hasContentSections = contentSections !== undefined;
+
+// The editor's re-render has no Astro.locals.
+const anchorRegistry: Set<string> = Astro.locals
+  ? (Astro.locals.headingIds ??= new Set())
+  : new Set();
+let renderedSlot: string | null = null;
+
+if (htmlAttributes.id) {
+  anchorRegistry.add(String(htmlAttributes.id));
+} else {
+  let anchorBase = label ? slugifyLabel(label) : "";
+
+  if (!anchorBase && Astro.slots.has("default")) {
+    const slotHtml = await Astro.slots.render("default");
+    const slug = firstHeadingSlug(slotHtml);
+
+    renderedSlot = slotHtml;
+
+    anchorBase = anchorRegistry.has(slug) ? "" : slug;
+  }
+  if (!anchorBase && hasContentSections) {
+    anchorBase = firstHeadingSlugFromBlocks(contentSections);
+  }
+  if (anchorBase) {
+    htmlAttributes.id = claimSectionId(anchorRegistry, anchorBase);
+  }
+}
 const effectiveChildrenProp =
   childrenDataProp ?? (useDefaultEditableBinding ? "contentSections" : null);
 const arrayDataAttributes =
@@ -125,14 +153,18 @@ const arrayDataAttributes =
       ]}
       {...arrayDataAttributes}
     >
-      <slot>
-        {contentSections && (
-          <Component
-            contentSections={contentSections}
-            useDefaultEditableBinding={!!effectiveChildrenProp}
-          />
-        )}
-      </slot>
+      {renderedSlot !== null ? (
+        <Fragment set:html={renderedSlot} />
+      ) : (
+        <slot>
+          {contentSections && (
+            <Component
+              contentSections={contentSections}
+              useDefaultEditableBinding={!!effectiveChildrenProp}
+            />
+          )}
+        </slot>
+      )}
     </div>
   </div>
 </section>
