@@ -14,6 +14,11 @@ describe("renderMarkdown", () => {
     expect(html).toContain("<li>two</li>");
   });
 
+  it("renders a hard line break as a bare <br> with no newline after it, so white-space: pre-wrap on the body shows one break", () => {
+    expect(renderMarkdown("a  \nb")).toBe("<p>a<br>b</p>\n");
+    expect(renderMarkdown("c\\\nd")).toBe("<p>c<br>d</p>\n");
+  });
+
   it("passes raw HTML through (parser is configured with html: true)", () => {
     expect(renderMarkdown('<div class="raw">kept</div>')).toContain('<div class="raw">kept</div>');
   });
@@ -29,6 +34,10 @@ describe("renderMarkdownInline", () => {
   it("renders inline HTML without block wrappers", () => {
     expect(renderMarkdownInline("**bold**")).toBe("<strong>bold</strong>");
     expect(renderMarkdownInline("a *b* c")).toBe("a <em>b</em> c");
+  });
+
+  it("renders an inline hard line break as a bare <br>", () => {
+    expect(renderMarkdownInline("a  \nb")).toBe("a<br>b");
   });
 
   it("passes raw inline HTML through", () => {
