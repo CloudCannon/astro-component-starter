@@ -67,6 +67,18 @@ if (STARTER_URLS.includes(seo?.url)) {
   });
 }
 
+const sitereadyConfig = read("siteready.config.js");
+
+const sitereadySiteUrl = sitereadyConfig?.match(/siteUrl: "([^"]*)"/)?.[1];
+
+if (STARTER_URLS.includes(sitereadySiteUrl)) {
+  breaking.push({
+    file: "siteready.config.js",
+    detail: `siteUrl is still the starter's ${sitereadySiteUrl}`,
+    why: "siteready grades the site's own absolute links as external and misses every internal check",
+  });
+}
+
 if (seo?.name === STARTER_NAME) {
   branding.push({ file: "src/data/seo.json", detail: `name is still "${STARTER_NAME}"` });
 }
