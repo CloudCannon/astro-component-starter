@@ -8,6 +8,7 @@ value:
   type: text
   placeholder: null
   required: false
+  requiredMarker: null
   value: null
   iconName: null
   iconColor: default

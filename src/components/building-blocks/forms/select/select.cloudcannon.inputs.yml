@@ -10,6 +10,9 @@ name:
 required:
   type: switch
   comment: Whether the field is required.
+requiredMarker:
+  type: text
+  comment: Text shown after the label of a required field. Leave empty for *.
 options:
   type: array
   comment: Array of select options with value and label.

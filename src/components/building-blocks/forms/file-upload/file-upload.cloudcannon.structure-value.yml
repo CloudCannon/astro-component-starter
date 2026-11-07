@@ -6,6 +6,7 @@ value:
   label: My File Upload
   name: my_file_upload
   required: false
+  requiredMarker: null
   accept: null
   multiple: false
   hint: null

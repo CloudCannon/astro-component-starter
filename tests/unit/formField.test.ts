@@ -6,6 +6,22 @@ import {
   toDateInputValue,
 } from "../../src/components/utils/formField";
 
+describe("formFieldParts requiredMarker", () => {
+  it("forwards the marker text to the shell and leaves it undefined when not given", () => {
+    const withMarker = formFieldParts({
+      prefix: "input",
+      label: "Email",
+      required: true,
+      requiredMarker: "(required)",
+    });
+
+    expect(withMarker.shellAttributes.requiredMarker).toBe("(required)");
+    const bare = formFieldParts({ prefix: "input", label: "Email", required: true });
+
+    expect(bare.shellAttributes.requiredMarker).toBeUndefined();
+  });
+});
+
 describe("generateFieldId", () => {
   it("returns the provided id untouched when one is supplied", () => {
     expect(generateFieldId("input", "my-custom-id")).toBe("my-custom-id");

@@ -10,6 +10,9 @@ name:
 required:
   type: switch
   comment: Whether the field is required.
+requiredMarker:
+  type: text
+  comment: Text shown after the label of a required field. Leave empty for *.
 placeholder:
   type: text
   comment: Placeholder text for the textarea field.

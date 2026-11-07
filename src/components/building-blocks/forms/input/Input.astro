@@ -10,6 +10,7 @@ const {
   type = "text",
   placeholder,
   required = false,
+  requiredMarker,
   value,
   hint,
   error,
@@ -33,6 +34,7 @@ const { controlAttributes, shellAttributes } = formFieldParts({
   type,
   autocomplete,
   required,
+  requiredMarker,
   hint,
   error,
 });

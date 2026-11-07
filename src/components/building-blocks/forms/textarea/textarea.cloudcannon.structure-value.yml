@@ -6,6 +6,7 @@ value:
   label: My textarea
   name: my_textarea
   required: false
+  requiredMarker: null
   placeholder: null
   value: null
   rows: 4

@@ -21,6 +21,9 @@ placeholder:
 required:
   type: switch
   comment: Whether the field is required.
+requiredMarker:
+  type: text
+  comment: Text shown after the label of a required field. Leave empty for *.
 value:
   type: text
   comment: The default value for the input field.

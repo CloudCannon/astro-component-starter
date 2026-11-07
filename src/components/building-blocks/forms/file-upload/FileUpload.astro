@@ -6,6 +6,7 @@ const {
   label,
   name,
   required = false,
+  requiredMarker,
   accept,
   multiple = false,
   hint,
@@ -23,6 +24,7 @@ const { controlAttributes, shellAttributes } = formFieldParts({
   name,
   label,
   required,
+  requiredMarker,
   hint,
   error,
 });

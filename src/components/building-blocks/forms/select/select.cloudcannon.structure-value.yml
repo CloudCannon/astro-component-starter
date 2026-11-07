@@ -6,6 +6,7 @@ value:
   label: My Select
   name: my_select
   required: false
+  requiredMarker: null
   options:
     - value: option1
       label: Option 1

@@ -24,6 +24,7 @@ interface FormFieldProps {
   type?: unknown;
   autocomplete?: unknown;
   required?: boolean;
+  requiredMarker?: unknown;
   hint?: unknown;
   error?: unknown;
 }
@@ -80,6 +81,7 @@ export function formFieldParts({
   type,
   autocomplete,
   required = false,
+  requiredMarker,
   hint,
   error,
 }: FormFieldProps): FormFieldParts {
@@ -108,7 +110,7 @@ export function formFieldParts({
       "aria-invalid": errorId ? "true" : undefined,
       "aria-describedby": [hintId, errorId].filter(Boolean).join(" ") || undefined,
     },
-    shellAttributes: { fieldId, label, required, hint, hintId, error, errorId },
+    shellAttributes: { fieldId, label, required, requiredMarker, hint, hintId, error, errorId },
   };
 }
 
