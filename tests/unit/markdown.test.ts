@@ -3,7 +3,7 @@ import { renderMarkdown, renderMarkdownInline } from "../../src/components/utils
 
 describe("renderMarkdown", () => {
   it("renders block-level HTML with wrapping paragraphs", () => {
-    expect(renderMarkdown("**bold**")).toBe("<p><strong>bold</strong></p>\n");
+    expect(renderMarkdown("**bold**")).toBe("<p><strong>bold</strong></p>");
   });
 
   it("renders block structures such as lists", () => {
@@ -15,8 +15,18 @@ describe("renderMarkdown", () => {
   });
 
   it("renders a hard line break as a bare <br> with no newline after it, so white-space: pre-wrap on the body shows one break", () => {
-    expect(renderMarkdown("a  \nb")).toBe("<p>a<br>b</p>\n");
-    expect(renderMarkdown("c\\\nd")).toBe("<p>c<br>d</p>\n");
+    expect(renderMarkdown("a  \nb")).toBe("<p>a<br>b</p>");
+    expect(renderMarkdown("c\\\nd")).toBe("<p>c<br>d</p>");
+  });
+
+  it("writes no newline between block elements, so a pre-wrap body shows no blank line between them", () => {
+    expect(renderMarkdown("a\n\nb")).toBe("<p>a</p><p>b</p>");
+    expect(renderMarkdown("- x\n\n- y")).toBe("<ul><li><p>x</p></li><li><p>y</p></li></ul>");
+    expect(renderMarkdown("# T\n\ntext")).toBe("<h1>T</h1><p>text</p>");
+  });
+
+  it("keeps the newlines inside a fenced code block", () => {
+    expect(renderMarkdown("```\nl1\nl2\n```")).toBe("<pre><code>l1\nl2\n</code></pre>");
   });
 
   it("passes raw HTML through (parser is configured with html: true)", () => {
