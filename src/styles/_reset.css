@@ -33,5 +33,9 @@
     pre {
       margin: 0;
     }
+
+    [hidden]:where(:not([hidden="until-found"])) {
+      display: none !important;
+    }
   }
 }

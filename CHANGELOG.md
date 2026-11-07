@@ -21,6 +21,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Image Carousel names its Embla container and slide selectors instead of relying on child order.
 - Post dates render in UTC, so a front-matter date such as `2026-09-03` shows the same day whatever the build machine's time zone.
 - The Custom Section "No background color" docs example sets `backgroundColor: none`; it previously set `base`, so the gallery showed the page background instead of a transparent section.
+- A `[hidden]` element stays hidden whatever `display` a later layer gives it (the reset layer sets `display: none !important`), so a Form success message no longer paints at page load.
+- Markdown hard line breaks render as a bare `<br>` with no newline after it, so a `white-space: pre-wrap` body shows one line break instead of two.
 
 ## [2.0.0] - 2026-11-04
 
