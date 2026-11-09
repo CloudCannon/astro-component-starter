@@ -25,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A `[hidden]` element stays hidden whatever `display` a later layer gives it (the reset layer sets `display: none !important`), so a Form success message no longer paints at page load.
 - Rendered markdown carries no newline after a hard line break or between block elements, so a `white-space: pre-wrap` body shows one line break for `<br>` and no blank line between paragraphs or list items.
 - Scroll Deck's default slide buttons link to `/` instead of `/component-docs/`, which a production build only serves as a stub.
+- The `/component-docs/visually-edit-components` redirect drops its `#how-visual-editing-works` anchor in a production build, where the docs stub renders no such heading.
 
 ## [2.0.0] - 2026-11-04
 

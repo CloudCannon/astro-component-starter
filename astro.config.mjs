@@ -12,6 +12,9 @@ import { siteFonts } from "./site-fonts.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// The library-off docs routes are stubs that render none of the guide's headings.
+const componentLibraryDisabled = process.env.DISABLE_COMPONENT_LIBRARY === "true";
+
 // Anchored to __dirname: a bare `**/.claude/**` matches every file in an agent
 // worktree (its own path contains `.claude/`) and silently disables HMR.
 const watchIgnored = [
@@ -44,8 +47,9 @@ export default defineConfig({
     port: 4321,
   },
   redirects: {
-    "/component-docs/visually-edit-components":
-      "/component-docs/building-a-page-section/#how-visual-editing-works",
+    "/component-docs/visually-edit-components": `/component-docs/building-a-page-section/${
+      componentLibraryDisabled ? "" : "#how-visual-editing-works"
+    }`,
   },
   image: {
     domains: [],
