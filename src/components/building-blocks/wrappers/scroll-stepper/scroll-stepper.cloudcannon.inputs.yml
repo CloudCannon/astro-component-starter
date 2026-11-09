@@ -81,3 +81,9 @@ gap:
         name: 2xl
       - id: 3xl
         name: 3xl
+contentSections:
+  type: array
+  hidden: true
+  comment: Content shown in the first step when that step has none of its own.
+  options:
+    structures: _structures.scrollStepperSections

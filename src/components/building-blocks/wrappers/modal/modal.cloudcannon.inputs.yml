@@ -71,3 +71,11 @@ contentSections:
   comment: Content blocks in the modal.
   options:
     structures: _structures.modalSections
+popoverId:
+  type: text
+  hidden: true
+  comment: Fixed id for the modal's popover, so another element can open it with popovertarget.
+sheet:
+  type: switch
+  hidden: true
+  comment: Draws the dialog as a sheet. Off leaves the dialog unstyled for a template's own look.

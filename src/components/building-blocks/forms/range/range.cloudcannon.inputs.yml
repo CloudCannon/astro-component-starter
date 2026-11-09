@@ -39,3 +39,7 @@ tickStyle:
 tickCount:
   type: number
   comment: Number of decorative scale marks below the track.
+error:
+  type: text
+  hidden: true
+  comment: Validation message shown under the field; marks the field invalid.

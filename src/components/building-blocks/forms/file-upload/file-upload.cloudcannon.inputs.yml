@@ -22,3 +22,7 @@ multiple:
 hint:
   type: text
   comment: Help text shown between the label and the field.
+error:
+  type: text
+  hidden: true
+  comment: Validation message shown under the field; marks the field invalid.

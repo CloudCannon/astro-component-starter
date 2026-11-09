@@ -13,3 +13,11 @@ required:
 value:
   type: text
   comment: The value submitted when the toggle is checked.
+offLabel:
+  type: text
+  hidden: true
+  comment: Text shown on the off side of the switch, set by templates such as Pricing Tiers.
+inputAttributes:
+  type: object
+  hidden: true
+  comment: Attributes for the switch input itself; the rest go on the wrapper.

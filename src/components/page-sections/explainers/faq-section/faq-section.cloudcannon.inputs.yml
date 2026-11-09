@@ -15,6 +15,10 @@ items:
   comment: Questions and answers in the accordion.
   options:
     structures: _structures.faqItems
+label:
+  type: text
+  hidden: true
+  comment: Names the inner accordion and sets its anchor id; the section's own label is Section Label.
 
 # --- section wrapper inputs (CustomSection) ---
 # `new:component` and `docs:catalog` match the marker line above verbatim; keep it.

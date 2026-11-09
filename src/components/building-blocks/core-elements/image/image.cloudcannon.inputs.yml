@@ -86,6 +86,10 @@ background:
   type: switch
   hidden: true
   comment: Covers the entire parent container with the image.
+imageElementAttributes:
+  type: object
+  hidden: true
+  comment: Attributes for the img element itself; the rest go on the wrapper.
 priority:
   type: switch
   comment: Load the image with high priority (eager loading for above-the-fold images).

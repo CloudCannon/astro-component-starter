@@ -37,6 +37,8 @@ const ALLOWED = [
   { attr: "style", components: ["BentoBoxItem"] },
   // Only Form sets it; not an editor input, so no edit can leave it stale.
   { attr: "role", components: ["Alert"] },
+  // A legend can't name a fieldset whose role sits elsewhere; stale only in the preview until reload.
+  { attr: "role", components: ["Segments"] },
 ];
 
 // ARIA must sit on the element with the role; a stale one only affects the editor preview.
@@ -99,6 +101,22 @@ function* elements(source) {
 
 function firstElement(source) {
   return elements(source).next().value ?? null;
+}
+
+// renderBlock's `data-editable` arrives in the rest props, so the element spreading them is
+// the root CloudCannon keeps, even when it isn't the first (Mobile's toggle input precedes it).
+function rootElement(source) {
+  const rest = /\.\.\.\s*([A-Za-z_$][\w$]*)\s*\}\s*(?::[^=]*)?=\s*Astro\.props/.exec(source)?.[1];
+
+  if (rest) {
+    const spread = new RegExp(`\\{\\s*\\.\\.\\.\\s*${rest.replace(/[$]/g, "\\$")}\\s*\\}`);
+
+    for (const element of elements(source)) {
+      if (spread.test(element.attrs)) return element;
+    }
+  }
+
+  return firstElement(source);
 }
 
 function parseAttrs(text) {
@@ -330,7 +348,7 @@ const clobberable = [];
 
 for (const file of files) {
   const source = readFileSync(join(root, file), "utf8");
-  const element = firstElement(source);
+  const element = rootElement(source);
 
   if (!element) continue;
 
@@ -424,7 +442,7 @@ for (const file of files) {
   const props = propDerivedNames(source);
 
   if (isRegionRoot(file) && props.length) {
-    const element = firstElement(source);
+    const element = rootElement(source);
 
     if (element) attrFindings(file, element, props, "component root");
   }

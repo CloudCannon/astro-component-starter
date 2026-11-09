@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Hidden `element` input on Button and a `logoAlternateSource` input on Mobile Navigation, matching the props the components already read.
 - Counter takes a `groupDigits` input; turned off, a figure such as a year renders without thousands separators in both the server render and the count-up.
 - Form fields take a `requiredMarker` input: the text shown after a required field's label, `*` when empty, so a site that marks required fields with a word can keep it.
+- Hidden inputs for the props templates set in code: Modal `popoverId` and `sheet`, Carousel `startIndex`, Toggle `offLabel` and `inputAttributes`, `error` on the form fields, Submit `disabled`, Pagination `basePath`, Image `imageElementAttributes`, Video `background`, Scroll Stepper `contentSections` and FAQ Section `label`. A unit test keeps every prop a component reads declared as an input.
 
 ### Fixed
 
@@ -26,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Rendered markdown carries no newline after a hard line break or between block elements, so a `white-space: pre-wrap` body shows one line break for `<br>` and no blank line between paragraphs or list items.
 - Scroll Deck's default slide buttons link to `/` instead of `/component-docs/`, which a production build only serves as a stub.
 - The `/component-docs/visually-edit-components` redirect drops its `#how-visual-editing-works` anchor in a production build, where the docs stub renders no such heading.
+- Mobile Navigation finds its toggle through the close label instead of a `data-toggle-id` on its root, which went stale when the editor re-rendered it. `lint:roots` now checks the element that receives the rest props, so a component whose first element isn't its root is checked too.
 
 ## [2.0.0] - 2026-11-04
 

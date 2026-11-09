@@ -34,3 +34,7 @@ autocomplete:
       subtext:
         - key: id
   comment: Autofill hint for browsers. Leave blank to derive it from the field's type and name.
+error:
+  type: text
+  hidden: true
+  comment: Validation message shown under the field; marks the field invalid.

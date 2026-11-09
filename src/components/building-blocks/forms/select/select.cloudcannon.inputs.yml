@@ -75,3 +75,7 @@ iconColor:
         name: Pink
       - id: cyan
         name: Cyan
+error:
+  type: text
+  hidden: true
+  comment: Validation message shown under the field; marks the field invalid.

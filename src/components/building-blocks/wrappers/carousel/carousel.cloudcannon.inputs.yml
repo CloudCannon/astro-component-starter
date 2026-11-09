@@ -81,3 +81,7 @@ gap:
         name: 2xl
       - id: 3xl
         name: 3xl
+startIndex:
+  comment: Zero-based index of the slide shown first.
+  type: number
+  hidden: true

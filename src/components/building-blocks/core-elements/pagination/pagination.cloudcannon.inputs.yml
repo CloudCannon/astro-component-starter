@@ -4,3 +4,7 @@ page:
 showArrows:
   type: switch
   comment: Show previous/next chevron buttons either side of the page numbers.
+basePath:
+  type: text
+  hidden: true
+  comment: URL of the first listing page, used when the page object carries no first URL.

@@ -56,7 +56,6 @@ const pathname = currentPathname(Astro.url);
 <nav
   aria-label={ariaLabel}
   class:list={["mobile", className]}
-  data-toggle-id={toggleId}
   {...htmlAttributes}
 >
   <div class="mobile-header">
@@ -261,7 +260,7 @@ const pathname = currentPathname(Astro.url);
 
       (sandbox ?? overlaysContainer).appendChild(nav);
 
-      const toggleId = nav.getAttribute("data-toggle-id");
+      const toggleId = nav.querySelector<HTMLLabelElement>("label.mobile-close")?.htmlFor;
       const toggleElement = toggleId ? document.getElementById(toggleId) : null;
       const toggle = toggleElement instanceof HTMLInputElement ? toggleElement : null;
       const hamburger = document.querySelector<HTMLElement>(
