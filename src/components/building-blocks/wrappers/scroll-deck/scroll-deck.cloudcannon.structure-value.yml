@@ -18,7 +18,7 @@ value:
           buttonSections:
             - _component: building-blocks/core-elements/button
               text: See the library
-              link: /component-docs/
+              link: /
               variant: primary
     - _component: building-blocks/wrappers/scroll-deck/scroll-deck-card
       label: Brand
@@ -33,7 +33,7 @@ value:
           buttonSections:
             - _component: building-blocks/core-elements/button
               text: Read about theming
-              link: /component-docs/
+              link: /
               variant: secondary
     - _component: building-blocks/wrappers/scroll-deck/scroll-deck-card
       label: Ship

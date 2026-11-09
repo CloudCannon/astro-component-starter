@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The Custom Section "No background color" docs example sets `backgroundColor: none`; it previously set `base`, so the gallery showed the page background instead of a transparent section.
 - A `[hidden]` element stays hidden whatever `display` a later layer gives it (the reset layer sets `display: none !important`), so a Form success message no longer paints at page load.
 - Rendered markdown carries no newline after a hard line break or between block elements, so a `white-space: pre-wrap` body shows one line break for `<br>` and no blank line between paragraphs or list items.
+- Scroll Deck's default slide buttons link to `/` instead of `/component-docs/`, which a production build only serves as a stub.
 
 ## [2.0.0] - 2026-11-04
 
