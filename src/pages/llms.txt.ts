@@ -15,7 +15,7 @@ const pagePath = (id: string) => {
 
 export const GET: APIRoute = async () => {
   const pages = (await getCollection("pages"))
-    .filter((page) => !page.data.noindex)
+    .filter((page) => !page.data.noindex && page.id !== "404")
     .sort((a, b) => pagePath(a.id).localeCompare(pagePath(b.id)));
 
   const posts = await getBlogPostsSortedByDate();

@@ -4,32 +4,61 @@ import footerData from "@data/footer.json";
 import mainNavData from "@data/mainNav.json";
 import seoData from "@data/seo.json";
 import Page from "@layouts/Page.astro";
+import { hasCodeFence } from "@component-utils/markdown";
+import ProseCodeCopy from "@component-utils/prose-code-copy/ProseCodeCopy.astro";
+import CustomSection from "@page-sections/builders/custom-section/CustomSection.astro";
+import { getEntry, render } from "astro:content";
 
 const canonical = new URL("/404.html", Astro.site ?? seoData.url).href;
+const entry = await getEntry("pages", "404");
+const Content = entry ? (await render(entry)).Content : null;
+const hasBody = Boolean(entry?.body?.trim());
 ---
 
-<Page
-  title="Page not found"
-  description="This URL does not exist on this site. Use the navigation or go home to find what you need."
-  canonical={canonical}
-  noindex={true}
-  mainNav={mainNavData}
-  footer={footerData}
->
-  <section class="not-found">
-    <h1>Page not found</h1>
-    <p>Something went wrong, or this page has moved.</p>
-    <Button
-      text="Go to home"
-      link="/"
-      variant="primary"
-      size="md"
-      hideText={false}
-      iconName=""
-      iconPosition="before"
-    />
-  </section>
-</Page>
+{/* Migration tooling rewrites the first page's title, heading, paragraph and button in place: keep the fallback first. */}
+{!entry ? (
+  <Page
+    title="Page not found"
+    description="This URL does not exist on this site. Use the navigation or go home to find what you need."
+    canonical={canonical}
+    noindex={true}
+    mainNav={mainNavData}
+    footer={footerData}
+  >
+    <section class="not-found">
+      <h1>Page not found</h1>
+      <p>Something went wrong, or this page has moved.</p>
+      <Button
+        text="Go to home"
+        link="/"
+        variant="primary"
+        size="md"
+        hideText={false}
+        iconName=""
+        iconPosition="before"
+      />
+    </section>
+  </Page>
+) : (
+  <Page
+    frontmatter={{ ...entry.data, canonical, noindex: true }}
+    mainNav={mainNavData}
+    footer={footerData}
+  >
+    {hasBody && Content && (
+      <CustomSection
+        maxContentWidth="md"
+        paddingHorizontal="lg"
+        paddingVertical="4xl"
+      >
+        <div class="prose">
+          <Content />
+        </div>
+        {hasCodeFence(entry.body) && <ProseCodeCopy />}
+      </CustomSection>
+    )}
+  </Page>
+)}
 
 <style>
   .not-found {

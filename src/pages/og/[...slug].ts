@@ -7,7 +7,9 @@ import { renderCard } from "../../utils/og/render";
 export async function getStaticPaths() {
   const [pages, posts] = await Promise.all([getCollection("pages"), getCollection("blog")]);
 
-  return listCards(pages, posts).map(({ slug, title, description, featuredImage }) => ({
+  const routedPages = pages.filter((page) => page.id !== "404");
+
+  return listCards(routedPages, posts).map(({ slug, title, description, featuredImage }) => ({
     params: { slug },
     props: { title, description, featuredImage },
   }));
