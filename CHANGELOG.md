@@ -29,6 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Scroll Deck's default slide buttons link to `/` instead of `/component-docs/`, which a production build only serves as a stub.
 - The `/component-docs/visually-edit-components` redirect drops its `#how-visual-editing-works` anchor in a production build, where the docs stub renders no such heading.
 - Mobile Navigation finds its toggle through the close label instead of a `data-toggle-id` on its root, which went stale when the editor re-rendered it. `lint:roots` now checks the element that receives the rest props, so a component whose first element isn't its root is checked too.
+- `test:css-parity` reads margins as computed values through Typed OM, so Chrome's intermittent stale `0px` for an `auto` margin no longer fails it, and a dropped `margin-inline: auto` is caught at every viewport.
 
 ## [2.0.0] - 2026-11-04
 

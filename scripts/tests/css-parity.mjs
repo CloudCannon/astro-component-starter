@@ -59,6 +59,23 @@ const expandProps = (declared) => {
   return [...all].sort();
 };
 
+// getComputedStyle resolves margins to used values, and Chrome sometimes reports a stale 0px for
+// an auto margin; the computed value from Typed OM stays `auto`. `<rect>` covers the geometry.
+const installValueOf = () => {
+  window.__parityValueOf = (el, pseudo, cs, prop) => {
+    if (pseudo === null && /^margin(-|$)/.test(prop)) {
+      try {
+        const value = el.computedStyleMap().get(prop);
+
+        if (value != null) return String(value);
+      } catch {
+        /* no Typed OM value for this property */
+      }
+    }
+    return cs.getPropertyValue(prop);
+  };
+};
+
 const capture = ({ pseudos, props }) => {
   const els = document.querySelectorAll("*:not([data-parity-ignore])");
   const rows = [];
@@ -72,7 +89,7 @@ const capture = ({ pseudos, props }) => {
       let s = geo;
 
       geo = "";
-      for (const prop of props) s += `${cs.getPropertyValue(prop)};`;
+      for (const prop of props) s += `${window.__parityValueOf(el, pseudo, cs, prop)};`;
       // The builds run on different ports, and url() computes to an absolute URL.
       s = s.split(location.origin).join("~");
       let h = 0x811c9dc5;
@@ -95,7 +112,7 @@ const detail = ({ index, pseudos, props }) => {
   const style = {};
 
   for (const prop of props)
-    style[prop] = cs.getPropertyValue(prop).split(location.origin).join("~");
+    style[prop] = window.__parityValueOf(el, pseudo, cs, prop).split(location.origin).join("~");
   const r = el.getBoundingClientRect();
 
   style["<rect>"] = `${r.x}|${r.y}|${r.width}|${r.height}`;
@@ -219,6 +236,8 @@ for (const viewport of VIEWPORTS) {
       deviceScaleFactor: 1,
     };
     const [ca, cb] = await Promise.all([browser.newContext(opts), browser.newContext(opts)]);
+
+    await Promise.all([ca.addInitScript(installValueOf), cb.addInitScript(installValueOf)]);
     const [pa, pb] = await Promise.all([ca.newPage(), cb.newPage()]);
 
     if (process.env.CSS_PARITY_EDITOR) {
