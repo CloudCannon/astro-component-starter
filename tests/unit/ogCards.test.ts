@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { fontsourceCoverage, uncoveredCharacters } from "../../src/utils/og/coverage";
 import { BODY_WEIGHT, cardFontStacks, cardFonts } from "../../src/utils/og/fonts";
 import { listCards, ogCardPath } from "../../src/utils/og/paths";
@@ -8,6 +8,18 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 
 const ROOT = process.cwd();
+
+const seo = vi.hoisted(() => ({
+  name: "Fixture Site",
+  description: "Fixture description",
+  shareImageGeneration: "all",
+}));
+
+vi.mock("../../src/data/seo.json", () => ({ default: seo }));
+
+afterEach(() => {
+  seo.shareImageGeneration = "all";
+});
 
 const entry = (id: string, data: Record<string, unknown> = {}) => ({
   id,
@@ -77,6 +89,34 @@ describe("listCards", () => {
       expect(url).not.toBeNull();
       expect(slugs.has(url!.replace("/og/", ""))).toBe(true);
     }
+  });
+});
+
+describe("shareImageGeneration", () => {
+  it("builds no card at all when it is none", () => {
+    seo.shareImageGeneration = "none";
+
+    expect(ogCardPath("site")).toBeNull();
+    expect(ogCardPath("page", entry("index"))).toBeNull();
+    expect(listCards([entry("index")], [entry("post")])).toEqual([]);
+  });
+
+  it("builds the site and blog cards but no page card when it is blog", () => {
+    seo.shareImageGeneration = "blog";
+
+    expect(ogCardPath("page", entry("index"))).toBeNull();
+    expect(listCards([entry("index")], [entry("post")]).map((card) => card.slug)).toEqual([
+      "site.png",
+      "blog/post.png",
+    ]);
+  });
+
+  it("titles the site card from seo.json", () => {
+    expect(listCards([], [])[0]).toMatchObject({
+      slug: "site.png",
+      title: "Fixture Site",
+      description: "Fixture description",
+    });
   });
 });
 
