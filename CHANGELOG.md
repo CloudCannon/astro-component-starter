@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Form fields take a `requiredMarker` input: the text shown after a required field's label, `*` when empty, so a site that marks required fields with a word can keep it.
 - Hidden inputs for the props templates set in code: Modal `popoverId` and `sheet`, Carousel `startIndex`, Toggle `offLabel` and `inputAttributes`, `error` on the form fields, Submit `disabled`, Pagination `basePath`, Image `imageElementAttributes`, Video `background`, Scroll Stepper `contentSections` and FAQ Section `label`. A unit test keeps every prop a component reads declared as an input.
 - The not-found page renders a `pages` entry with id `404` when one exists, its page sections and body under its own title, still `noindex` with the `/404.html` canonical. Without one it renders the generic page. The entry gets no `/404/` route, `llms.txt` line or share card.
+- `site-fonts.mjs` can export `shareCardFonts` (`{ heading, body }`, installed @fontsource families) for the generated share images. A site that paints only system fonts registers no page family and names a metric-compatible one here (Arimo for an Arial/Helvetica stack); the page never loads it.
 
 ### Fixed
 

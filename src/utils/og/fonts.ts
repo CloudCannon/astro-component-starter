@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { siteFonts } from "../../../site-fonts.mjs";
+import * as fontRegistry from "../../../site-fonts.mjs";
 
 /**
  * Two silent Takumi failures:
@@ -38,13 +38,24 @@ export interface CardFontFamilies {
 /** Fontsource package slug (`"Noto Sans JP"` → `"noto-sans-jp"`); shared with `coverage.ts`. */
 export const kebab = (name: string) => name.trim().toLowerCase().replace(/\s+/g, "-");
 
-function familyFor(cssVariable: string): string {
-  const entry = siteFonts.find((font) => font.cssVariable === cssVariable);
+type ShareCardFonts = Partial<Record<keyof CardFontFamilies, string>>;
+
+function familyFor(role: keyof CardFontFamilies, cssVariable: string): string {
+  const registry = fontRegistry as {
+    siteFonts: { name: string; cssVariable: string }[];
+    shareCardFonts?: ShareCardFonts;
+  };
+  const pinned = registry.shareCardFonts?.[role];
+
+  if (typeof pinned === "string" && pinned.trim()) return pinned.trim();
+
+  const entry = registry.siteFonts.find((font) => font.cssVariable === cssVariable);
 
   if (!entry) {
     throw new Error(
-      `[og] site-fonts.mjs has no entry for "${cssVariable}". Share cards read the ` +
-        `families registered there; add one or remove the card role that needs it.`
+      `[og] site-fonts.mjs has no entry for "${cssVariable}" and no shareCardFonts.${role}. ` +
+        `Share cards read the families registered there; a site that paints only system ` +
+        `fonts names an installed @fontsource family in shareCardFonts instead.`
     );
   }
 
@@ -69,8 +80,8 @@ function fontsourceFace(family: string, weight: number): Buffer {
 
 export function cardFontFamilies(): CardFontFamilies {
   return {
-    heading: familyFor("--font-headings"),
-    body: familyFor("--font-body"),
+    heading: familyFor("heading", "--font-headings"),
+    body: familyFor("body", "--font-body"),
   };
 }
 
