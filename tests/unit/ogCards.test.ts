@@ -8,6 +8,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 
 const ROOT = process.cwd();
+const DEFAULT_PALETTE_ROOT = path.join(ROOT, "tests/unit/fixtures/og-theme");
 
 const seo = vi.hoisted(() => ({
   name: "Fixture Site",
@@ -139,9 +140,9 @@ describe("resolveCardColors", () => {
     expect(light["--color-text-strong"]).not.toBe(dark["--color-text-strong"]);
   });
 
-  it("keeps the description distinct from the title in both themes", () => {
+  it("keeps the description distinct from the title in both themes of the default palette", () => {
     for (const theme of ["light", "dark"] as const) {
-      const { colors } = resolveCardColors(ROOT, theme);
+      const { colors } = resolveCardColors(DEFAULT_PALETTE_ROOT, theme);
 
       expect(colors["--color-text-muted"]).not.toBe(colors["--color-text-strong"]);
     }
@@ -253,9 +254,9 @@ describe("cache invalidation", () => {
 });
 
 describe("platePaint", () => {
-  it("inverts the theme, so the plate always contrasts with the site's ground", () => {
-    const light = resolveCardColors(ROOT, "light").colors;
-    const dark = resolveCardColors(ROOT, "dark").colors;
+  it("inverts the default palette's theme, so the plate contrasts with the site's ground", () => {
+    const light = resolveCardColors(DEFAULT_PALETTE_ROOT, "light").colors;
+    const dark = resolveCardColors(DEFAULT_PALETTE_ROOT, "dark").colors;
 
     // Light theme -> dark plate with light text; dark theme -> the reverse.
     expect(platePaint(light)).toEqual({

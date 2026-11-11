@@ -26,7 +26,9 @@ const TOKENS = Object.keys(FALLBACK) as CardColorToken[];
 
 export type CardTheme = "light" | "dark";
 
+const VARIABLES_INDEX = "src/styles/_variables.css";
 const PRIMITIVES = "src/styles/variables/_colors.css";
+const IMPORT = /@import\s+url\(\s*["']?(variables\/[^"')]+\.css)["']?\s*\)/g;
 const THEME_FILE: Record<CardTheme, string> = {
   light: "src/styles/themes/_light.css",
   dark: "src/styles/themes/_dark.css",
@@ -46,10 +48,23 @@ export interface ResolvedCardColors {
   unresolved: CardColorToken[];
 }
 
+function primitiveSources(root: string): string[] {
+  try {
+    const index = readFileSync(path.join(root, VARIABLES_INDEX), "utf8");
+    const imported = [...index.matchAll(IMPORT)].map((m) => `src/styles/${m[1]}`);
+
+    if (imported.length > 0) return imported;
+  } catch {
+    return [PRIMITIVES];
+  }
+
+  return [PRIMITIVES];
+}
+
 function declaredProperties(root: string, theme: CardTheme): Map<string, string> {
   const declared = new Map<string, string>();
 
-  for (const source of [PRIMITIVES, THEME_FILE[theme]]) {
+  for (const source of [...primitiveSources(root), THEME_FILE[theme]]) {
     let css: string;
 
     try {
