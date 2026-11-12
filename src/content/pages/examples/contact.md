@@ -15,7 +15,7 @@ pageSections:
     buttonSections:
       - _component: building-blocks/core-elements/button
         text: Send an enquiry
-        link: '#enquiry'
+        link: '#Enquiry'
         variant: primary
         size: md
       - _component: building-blocks/core-elements/button

@@ -1,8 +1,11 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   claimSectionId,
   firstHeadingSlug,
   firstHeadingSlugFromBlocks,
+  sectionLabelId,
 } from "../../src/components/utils/sectionAnchor";
 
 describe("claimSectionId", () => {
@@ -24,6 +27,48 @@ describe("claimSectionId", () => {
     const registry = new Set<string>(["faq", "faq-2"]);
 
     expect(claimSectionId(registry, "faq")).toBe("faq-3");
+  });
+});
+
+describe("sectionLabelId", () => {
+  it("keeps a label that is already a valid id exactly as typed", () => {
+    expect(sectionLabelId("Liquidity")).toBe("Liquidity");
+    expect(sectionLabelId("ourTeam")).toBe("ourTeam");
+    expect(sectionLabelId("team_2")).toBe("team_2");
+    expect(sectionLabelId("Q-and-A")).toBe("Q-and-A");
+  });
+
+  it("slugifies a label that is not a valid id", () => {
+    expect(sectionLabelId("Our Team")).toBe("our-team");
+    expect(sectionLabelId("2024 Results")).toBe("2024-results");
+    expect(sectionLabelId("-Lead")).toBe("lead");
+    expect(sectionLabelId("Café")).toBe("caf");
+    expect(sectionLabelId("!!!")).toBe("");
+  });
+
+  it("claims a verbatim id from the shared registry, so a repeat gets a suffix", () => {
+    const registry = new Set<string>(["liquidity"]);
+
+    expect(claimSectionId(registry, sectionLabelId("Liquidity"))).toBe("Liquidity");
+    expect(claimSectionId(registry, sectionLabelId("Liquidity"))).toBe("Liquidity-2");
+  });
+});
+
+describe("Custom Section anchor id", () => {
+  it("derives a label's id through sectionLabelId and claims it from the shared registry", () => {
+    const source = readFileSync(
+      fileURLToPath(
+        new URL(
+          "../../src/components/page-sections/builders/custom-section/CustomSection.astro",
+          import.meta.url
+        )
+      ),
+      "utf8"
+    );
+
+    expect(source).toContain('let anchorBase = label ? sectionLabelId(String(label)) : "";');
+    expect(source).toContain("htmlAttributes.id = claimSectionId(anchorRegistry, anchorBase);");
+    expect(source).not.toContain("slugifyLabel(label)");
   });
 });
 

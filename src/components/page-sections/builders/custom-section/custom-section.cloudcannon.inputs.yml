@@ -1,6 +1,6 @@
 label:
   type: text
-  comment: Names the section in the editor and sets its anchor id.
+  comment: Names the section in the editor and sets its anchor id. A label that is already a valid id, such as Pricing or team_2, is used as typed; anything else is slugified.
 contentSections:
   type: array
   comment: Content blocks inside the section.

@@ -6,8 +6,8 @@ import {
   claimSectionId,
   firstHeadingSlug,
   firstHeadingSlugFromBlocks,
+  sectionLabelId,
 } from "@component-utils/sectionAnchor";
-import { slugifyLabel } from "@component-utils/slugify";
 import Image from "@core-elements/image/Image.astro";
 import Video from "@core-elements/video/Video.astro";
 
@@ -60,7 +60,7 @@ let renderedSlot: string | null = null;
 if (htmlAttributes.id) {
   anchorRegistry.add(String(htmlAttributes.id));
 } else {
-  let anchorBase = label ? slugifyLabel(label) : "";
+  let anchorBase = label ? sectionLabelId(String(label)) : "";
 
   if (!anchorBase && Astro.slots.has("default")) {
     const slotHtml = await Astro.slots.render("default");

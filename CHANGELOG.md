@@ -34,6 +34,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The `/component-docs/visually-edit-components` redirect drops its `#how-visual-editing-works` anchor in a production build, where the docs stub renders no such heading.
 - Mobile Navigation finds its toggle through the close label instead of a `data-toggle-id` on its root, which went stale when the editor re-rendered it. `lint:roots` now checks the element that receives the rest props, so a component whose first element isn't its root is checked too.
 - `test:css-parity` reads margins as computed values through Typed OM, so Chrome's intermittent stale `0px` for an `auto` margin no longer fails it, and a dropped `margin-inline: auto` is caught at every viewport.
+- A Custom Section label that is already a valid id, such as `Pricing` or `team_2`, becomes the anchor id as typed instead of lowercased, so a link to `#Pricing` resolves; it is claimed from the same registry, so a repeat still gets a numeric suffix. A link written against the lowercased id needs the label's case.
 
 ## [2.0.0] - 2026-11-04
 

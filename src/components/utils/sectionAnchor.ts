@@ -13,6 +13,13 @@ export function claimSectionId(registry: Set<string>, base: string): string {
   return id;
 }
 
+const VALID_ID_RE = /^[A-Za-z][A-Za-z0-9_-]*$/;
+
+/** A label that is already a valid id keeps its case, since fragments match case-sensitively. */
+export function sectionLabelId(label: string): string {
+  return VALID_ID_RE.test(label) ? label : slugifyLabel(label);
+}
+
 const HEADING_RE = /<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]\s*>/i;
 
 const NAMED_ENTITIES: Record<string, string> = {
