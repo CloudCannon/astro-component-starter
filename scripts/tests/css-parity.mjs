@@ -8,6 +8,7 @@
  * CSS_PARITY_ONLY=str  compare only pages whose URL contains str.
  * CSS_PARITY_EDITOR=1  load `components-full.<hash>.css` into pruned pages, as editor mode does.
  */
+import { drive } from "./lib/drive.mjs";
 import { serveDist, launchBrowser } from "./lib/servedDist.mjs";
 import postcss from "postcss";
 import { readdir, readFile } from "node:fs/promises";
@@ -122,27 +123,6 @@ const detail = ({ index, pseudos, props }) => {
     path += `.${el.className.trim().split(/\s+/).join(".")}`;
   }
   return { path, pseudo, style };
-};
-
-const drive = () => {
-  for (const sel of [
-    "details > summary",
-    "[aria-expanded]",
-    "[popovertarget]",
-    ".accordion-item button",
-    "[role='tab']",
-    ".theme-toggle",
-  ]) {
-    for (const el of document.querySelectorAll(sel)) {
-      try {
-        el.click();
-      } catch {
-        /* inert control */
-      }
-    }
-  }
-  for (const el of document.querySelectorAll("details")) el.open = true;
-  return document.querySelectorAll("[aria-expanded='true'], details[open], :popover-open").length;
 };
 
 // The theme toggle swaps images, and an undecoded image has no height.

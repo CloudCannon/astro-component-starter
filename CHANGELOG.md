@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Share cards pick each weight from the family's installed latin faces the way a browser does (CSS font matching), so a family that ships only 400 and 700, such as Tinos or PT Sans, draws its 600 text from the 700 file instead of failing the build. Fontsource packages resolve from the project root.
 - `npm run lint:inputs`, part of `npm run check`: one `FAIL <inputs file>  <prop>` row for each prop a component reads that no input declares. The rule lives in `scripts/lib/componentModel.mjs` as `missingInputs` / `allMissingInputs`, and the input-coverage unit test asserts over the same function.
+- `npm run test:css-prune`: builds once, renders every page at three viewports in both schemes, records every class any element carries from document start through a scroll and the parity drive, and re-runs the pruner's own keep decision over the blocks each page lacks. A block that a runtime-assembled or third-party class needs fails with the class to add to `pruneCss({ alwaysKeep })`. About a minute on the starter, against `test:css-parity`'s exhaustive comparison, which stays as the proof of the pruner itself. CI runs it in the browser job. `scripts/build/pruneCss.mjs` exports the decision as `liveBlocks`, with `classesFromMarkup` and `classesFromScript`; the built output is unchanged.
 
 ### Fixed
 

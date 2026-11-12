@@ -151,3 +151,7 @@ jobs:
 
       - name: Smoke-test interactive components
         run: npm run test:smoke
+
+      # Rebuilds dist/ without the component library, so it runs after the smoke tests.
+      - name: Check pruned pages keep the CSS their runtime classes need
+        run: npm run test:css-prune

@@ -68,25 +68,27 @@ function extendAlternatives(alts, rule) {
   return next.length ? next : alts;
 }
 
-const anySatisfiable = (alts, present) =>
-  alts.some((alt) => {
+const firstSatisfiable = (alts, present) =>
+  alts.find((alt) => {
     for (const c of alt) if (!present.has(c)) return false;
     return true;
-  });
+  }) ?? null;
 
-function containerIsLive(container, alts, present) {
+function satisfiedAlternative(container, alts, present) {
   for (const node of container.nodes ?? []) {
-    if (node.type === "decl") {
-      if (anySatisfiable(alts, present)) return true;
-    } else if (node.type === "rule") {
-      if (containerIsLive(node, extendAlternatives(alts, node), present)) return true;
+    let found = null;
+
+    if (node.type === "decl") found = firstSatisfiable(alts, present);
+    else if (node.type === "rule") {
+      found = satisfiedAlternative(node, extendAlternatives(alts, node), present);
     } else if (node.type === "atrule") {
       // Referenced by name, not selector: `reviveNameReferenced` keeps them when still used.
       if (NAME_REFERENCED.has(node.name)) continue;
-      if (containerIsLive(node, alts, present)) return true;
+      found = satisfiedAlternative(node, alts, present);
     }
+    if (found) return found;
   }
-  return false;
+  return null;
 }
 
 function definedNames(block) {
@@ -123,7 +125,27 @@ function reviveNameReferenced(decisions, pageText) {
   }
 }
 
-function classesFromMarkup(html) {
+/**
+ * The pruner's keep decision for one page's `@layer` blocks, in cascade order: a block is live
+ * when every class of some selector alternative is in `present`, or when the rest of `pageText`
+ * names its `@keyframes`/`@property`/`@font-face`. `matched` is that alternative's classes.
+ *
+ * @param {{ blocks: { node: import("postcss").AtRule, text: string }[], present: Set<string>, pageText: string }} input
+ * @returns {{ live: boolean, matched: string[] | null }[]}
+ */
+export function liveBlocks({ blocks, present, pageText }) {
+  const decisions = blocks.map(({ node, text }) => {
+    const matched = satisfiedAlternative(node, [new Set()], present);
+
+    return { node, text, live: matched !== null, matched };
+  });
+
+  reviveNameReferenced(decisions, pageText);
+  return decisions.map(({ live, matched }) => ({ live, matched: matched ? [...matched] : null }));
+}
+
+/** Tokens of every `class="…"` attribute in `html`. */
+export function classesFromMarkup(html) {
   const present = new Set();
 
   for (const m of html.matchAll(/\sclass=("([^"]*)"|'([^']*)')/g)) {
@@ -133,7 +155,7 @@ function classesFromMarkup(html) {
 }
 
 /** A class assembled at runtime (`` `is-${state}` ``) is invisible here; its rules get pruned. */
-function classesFromScript(source, into) {
+export function classesFromScript(source, into) {
   for (const m of source.matchAll(/(["'`])((?:[^"'`\\\n]|\\.){1,200}?)\1/g)) {
     for (const token of m[2].split(/[\s.]+/)) {
       if (/^[A-Za-z][A-Za-z0-9_-]*$/.test(token)) into.add(token);
@@ -238,7 +260,7 @@ export default function pruneCss({
           // Only the last of duplicate blocks wins the cascade; keeping the first would reorder it.
           const lastIndex = new Map();
 
-          const decisions = [];
+          const candidates = [];
 
           blocks.forEach(({ text }, i) => lastIndex.set(text, i));
           blocks.forEach(({ node, text }, i) => {
@@ -246,17 +268,15 @@ export default function pruneCss({
             if (lastIndex.get(text) !== i) {
               dedupedBlocks++;
               node.remove();
-            } else
-              decisions.push({ node, text, live: containerIsLive(node, [new Set()], present) });
+            } else candidates.push({ node, text });
           });
-          reviveNameReferenced(decisions, pageText);
-          for (const { node, live } of decisions) {
+          liveBlocks({ blocks: candidates, present, pageText }).forEach(({ live }, i) => {
             if (live) keptBlocks++;
             else {
               droppedBlocks++;
-              node.remove();
+              candidates[i].node.remove();
             }
-          }
+          });
 
           let tagIndex = 0;
 
