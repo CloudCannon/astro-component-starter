@@ -83,6 +83,96 @@
     padding-block: var(--spacing-6xl);
   }
 
+  /* pad-t-* / pad-b-* must follow every pad-y-* rule in the same block, the media query's too:
+     same specificity, so only source order lets one side override the shorthand. */
+  .uses-spacing-utils.pad-t-none {
+    padding-block-start: 0;
+  }
+
+  .uses-spacing-utils.pad-t-xs {
+    padding-block-start: var(--spacing-xs);
+  }
+
+  .uses-spacing-utils.pad-t-sm {
+    padding-block-start: var(--spacing-sm);
+  }
+
+  .uses-spacing-utils.pad-t-md {
+    padding-block-start: var(--spacing-md);
+  }
+
+  .uses-spacing-utils.pad-t-lg {
+    padding-block-start: var(--spacing-lg);
+  }
+
+  .uses-spacing-utils.pad-t-xl {
+    padding-block-start: var(--spacing-xl);
+  }
+
+  .uses-spacing-utils.pad-t-2xl {
+    padding-block-start: var(--spacing-2xl);
+  }
+
+  .uses-spacing-utils.pad-t-3xl {
+    padding-block-start: var(--spacing-3xl);
+  }
+
+  .uses-spacing-utils.pad-t-4xl {
+    padding-block-start: var(--spacing-4xl);
+  }
+
+  .uses-spacing-utils.pad-t-5xl {
+    padding-block-start: var(--spacing-5xl);
+  }
+
+  .uses-spacing-utils.pad-t-6xl {
+    padding-block-start: var(--spacing-6xl);
+  }
+
+  .uses-spacing-utils.pad-b-none {
+    padding-block-end: 0;
+  }
+
+  .uses-spacing-utils.pad-b-xs {
+    padding-block-end: var(--spacing-xs);
+  }
+
+  .uses-spacing-utils.pad-b-sm {
+    padding-block-end: var(--spacing-sm);
+  }
+
+  .uses-spacing-utils.pad-b-md {
+    padding-block-end: var(--spacing-md);
+  }
+
+  .uses-spacing-utils.pad-b-lg {
+    padding-block-end: var(--spacing-lg);
+  }
+
+  .uses-spacing-utils.pad-b-xl {
+    padding-block-end: var(--spacing-xl);
+  }
+
+  .uses-spacing-utils.pad-b-2xl {
+    padding-block-end: var(--spacing-2xl);
+  }
+
+  .uses-spacing-utils.pad-b-3xl {
+    padding-block-end: var(--spacing-3xl);
+  }
+
+  .uses-spacing-utils.pad-b-4xl {
+    padding-block-end: var(--spacing-4xl);
+  }
+
+  .uses-spacing-utils.pad-b-5xl {
+    padding-block-end: var(--spacing-5xl);
+  }
+
+  .uses-spacing-utils.pad-b-6xl {
+    padding-block-end: var(--spacing-6xl);
+  }
+
   .uses-spacing-utils.gap-none {
     gap: 0;
   }
@@ -154,6 +244,94 @@
 
     .uses-spacing-utils.pad-y-6xl {
       padding-block: var(--spacing-4xl);
+    }
+
+    .uses-spacing-utils.pad-t-none {
+      padding-block-start: 0;
+    }
+
+    .uses-spacing-utils.pad-t-xs {
+      padding-block-start: var(--spacing-xs);
+    }
+
+    .uses-spacing-utils.pad-t-sm {
+      padding-block-start: var(--spacing-xs);
+    }
+
+    .uses-spacing-utils.pad-t-md {
+      padding-block-start: var(--spacing-sm);
+    }
+
+    .uses-spacing-utils.pad-t-lg {
+      padding-block-start: var(--spacing-md);
+    }
+
+    .uses-spacing-utils.pad-t-xl {
+      padding-block-start: var(--spacing-md);
+    }
+
+    .uses-spacing-utils.pad-t-2xl {
+      padding-block-start: var(--spacing-lg);
+    }
+
+    .uses-spacing-utils.pad-t-3xl {
+      padding-block-start: var(--spacing-xl);
+    }
+
+    .uses-spacing-utils.pad-t-4xl {
+      padding-block-start: var(--spacing-2xl);
+    }
+
+    .uses-spacing-utils.pad-t-5xl {
+      padding-block-start: var(--spacing-3xl);
+    }
+
+    .uses-spacing-utils.pad-t-6xl {
+      padding-block-start: var(--spacing-4xl);
+    }
+
+    .uses-spacing-utils.pad-b-none {
+      padding-block-end: 0;
+    }
+
+    .uses-spacing-utils.pad-b-xs {
+      padding-block-end: var(--spacing-xs);
+    }
+
+    .uses-spacing-utils.pad-b-sm {
+      padding-block-end: var(--spacing-xs);
+    }
+
+    .uses-spacing-utils.pad-b-md {
+      padding-block-end: var(--spacing-sm);
+    }
+
+    .uses-spacing-utils.pad-b-lg {
+      padding-block-end: var(--spacing-md);
+    }
+
+    .uses-spacing-utils.pad-b-xl {
+      padding-block-end: var(--spacing-md);
+    }
+
+    .uses-spacing-utils.pad-b-2xl {
+      padding-block-end: var(--spacing-lg);
+    }
+
+    .uses-spacing-utils.pad-b-3xl {
+      padding-block-end: var(--spacing-xl);
+    }
+
+    .uses-spacing-utils.pad-b-4xl {
+      padding-block-end: var(--spacing-2xl);
+    }
+
+    .uses-spacing-utils.pad-b-5xl {
+      padding-block-end: var(--spacing-3xl);
+    }
+
+    .uses-spacing-utils.pad-b-6xl {
+      padding-block-end: var(--spacing-4xl);
     }
 
     .uses-spacing-utils.gap-none {

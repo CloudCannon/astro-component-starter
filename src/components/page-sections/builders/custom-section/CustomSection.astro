@@ -17,6 +17,8 @@ const {
   maxContentWidth,
   paddingHorizontal,
   paddingVertical = "4xl",
+  paddingTop,
+  paddingBottom,
   colorScheme = "inherit",
   lockColorScheme = false,
   backgroundColor = "base",
@@ -149,6 +151,8 @@ const arrayDataAttributes =
         "uses-spacing-utils",
         paddingHorizontal && `pad-x-${paddingHorizontal}`,
         paddingVertical && `pad-y-${paddingVertical}`,
+        paddingTop && `pad-t-${paddingTop}`,
+        paddingBottom && `pad-b-${paddingBottom}`,
         maxContentWidth && `max-width-${maxContentWidth}`,
       ]}
       {...arrayDataAttributes}

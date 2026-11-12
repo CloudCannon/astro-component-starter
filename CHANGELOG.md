@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The not-found page renders a `pages` entry with id `404` when one exists, its page sections and body under its own title, still `noindex` with the `/404.html` canonical. Without one it renders the generic page. The entry gets no `/404/` route, `llms.txt` line or share card.
 - `site-fonts.mjs` can export `shareCardFonts` (`{ heading, body }`, installed @fontsource families) for the generated share images. A site that paints only system fonts registers no page family and names a metric-compatible one here (Arimo for an Arial/Helvetica stack); the page never loads it.
 - Image takes a `displayWidth` input: the width in pixels it renders at, never wider than its column. Left empty, the image fills the column as before.
+- Custom Section takes `paddingTop` and `paddingBottom` inputs on the Vertical padding scale, including its smaller steps on narrow screens. Left empty, each side follows Vertical padding.
 
 ### Fixed
 

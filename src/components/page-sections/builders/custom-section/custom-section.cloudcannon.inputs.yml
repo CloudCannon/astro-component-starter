@@ -81,6 +81,62 @@ paddingVertical:
         name: 5xl
       - id: 6xl
         name: 6xl
+paddingTop:
+  type: select
+  comment: Top padding only. Leave empty to follow Vertical padding.
+  options:
+    allow_empty: true
+    values:
+      - id: none
+        name: None
+      - id: xs
+        name: Extra Small
+      - id: sm
+        name: Small
+      - id: md
+        name: Medium
+      - id: lg
+        name: Large
+      - id: xl
+        name: Extra Large
+      - id: 2xl
+        name: 2xl
+      - id: 3xl
+        name: 3xl
+      - id: 4xl
+        name: 4xl
+      - id: 5xl
+        name: 5xl
+      - id: 6xl
+        name: 6xl
+paddingBottom:
+  type: select
+  comment: Bottom padding only. Leave empty to follow Vertical padding.
+  options:
+    allow_empty: true
+    values:
+      - id: none
+        name: None
+      - id: xs
+        name: Extra Small
+      - id: sm
+        name: Small
+      - id: md
+        name: Medium
+      - id: lg
+        name: Large
+      - id: xl
+        name: Extra Large
+      - id: 2xl
+        name: 2xl
+      - id: 3xl
+        name: 3xl
+      - id: 4xl
+        name: 4xl
+      - id: 5xl
+        name: 5xl
+      - id: 6xl
+        name: 6xl
 colorScheme:
   type: select
   comment: Light or dark scheme for the section. Inherit follows the page.

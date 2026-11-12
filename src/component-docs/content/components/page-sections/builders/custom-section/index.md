@@ -62,6 +62,7 @@ examples:
       - padding-lg
       - padding-2xl
       - padding-3xl
+      - padding-top-bottom
   - title: Color Scheme
     slugs:
       - scheme-contrast
