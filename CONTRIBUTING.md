@@ -16,7 +16,7 @@ The canonical playbook is the [create-component skill](.agents/skills/create-com
 
 ## The check gauntlet
 
-Run `npm run check` before claiming any work done. It chains 13 steps, in order:
+Run `npm run check` before claiming any work done. It chains 15 steps, in order:
 
 - `lint` — ESLint on JS/TS/Astro, ESLint on YAML, Stylelint on CSS.
 - `format` — Prettier check across the repo (`format:fix` / `check:fix` to auto-fix).
@@ -25,8 +25,10 @@ Run `npm run check` before claiming any work done. It chains 13 steps, in order:
 - `docs:catalog:check` — fails if the generated component catalog in `.agents/skills/page-content-authoring/component-catalog.md` drifts from the co-located CloudCannon YAML.
 - `agents:check` — fails if `.claude/skills/` or `.cursor/rules/` drift from canonical `.agents/`.
 - `icons:check` — fails when the CloudCannon icon dataset (`.cloudcannon/data/icons.yml`) drifts from the SVGs in `src/icons/` in either direction.
+- `icons:licenses:check` — fails when a non-Lucide SVG in `src/icons/` does not open with its `Source: … | License: …` record.
 - `lint:cms` — validates the CloudCannon layer against the components: prop drift, orphaned/missing YAML, `_component` resolution.
 - `lint:roots` — fails on prop-driven `class`/`style`/`data-*` on a component root CloudCannon can make a region root (the editor's re-render keeps the root, so the attribute goes stale).
+- `lint:inputs` — fails on a prop a component destructures that no input declares; make it a `hidden: true` input when a parent sets it.
 - `lint:nesting` — enforces the two-tier slot policy for the CloudCannon `*Sections` picker contexts.
 - `docs:check` — lints the docs-authoring layer (`src/component-docs/content/components`) against the components it documents.
 - `lint:schema` — validates `cloudcannon.config.yml` and every `*.cloudcannon.*.yml` / structures file against the official CloudCannon JSON Schemas.

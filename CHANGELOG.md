@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Share cards pick each weight from the family's installed latin faces the way a browser does (CSS font matching), so a family that ships only 400 and 700, such as Tinos or PT Sans, draws its 600 text from the 700 file instead of failing the build. Fontsource packages resolve from the project root.
+- `npm run lint:inputs`, part of `npm run check`: one `FAIL <inputs file>  <prop>` row for each prop a component reads that no input declares. The rule lives in `scripts/lib/componentModel.mjs` as `missingInputs` / `allMissingInputs`, and the input-coverage unit test asserts over the same function.
 
 ### Fixed
 

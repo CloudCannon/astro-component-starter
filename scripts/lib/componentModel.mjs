@@ -1,7 +1,7 @@
 // Component-key derivation is imported, never reimplemented: componentKey.mjs is
 // shared with the render registry and the Visual Editor.
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { glob } from "glob";
 import * as yaml from "js-yaml";
 import { componentKeyFromPath, pascalToKebab } from "../../src/components/utils/componentKey.mjs";
@@ -250,4 +250,79 @@ export function allowedPropKeys(entry) {
   }
 
   return { keys, hasRest };
+}
+
+const HTML_ATTRIBUTE_PROPS = new Set(["class", "id", "style", "role"]);
+
+const isPassThrough = (prop) =>
+  NON_PROP_KEY(prop) ||
+  HTML_ATTRIBUTE_PROPS.has(prop) ||
+  prop === "useDefaultEditableBinding" ||
+  prop.startsWith("data-") ||
+  prop.startsWith("aria-");
+
+const inputKey = (key) => key.split(".")[0].replace(/\[\*\]$/, "");
+
+function declaredInputs(root, inputsPath, structureValuePath) {
+  const declared = new Set();
+  const addFile = (abs) => {
+    if (!existsSync(abs)) return;
+    for (const key of Object.keys(loadYaml(abs) || {})) declared.add(inputKey(key));
+  };
+
+  addFile(inputsPath);
+  if (structureValuePath) {
+    const structureValue = loadYaml(structureValuePath) || {};
+
+    for (const key of Object.keys(structureValue._inputs || {})) declared.add(inputKey(key));
+    for (const pattern of structureValue._inputs_from_glob || []) {
+      addFile(join(root, String(pattern).replace(/^\//, "")));
+    }
+  }
+
+  return declared;
+}
+
+/**
+ * Props a main component destructures that no input declares (`inputs.yml`, the structure
+ * value's `_inputs`, or a file its `_inputs_from_glob` loads). HTML attributes, `data-*`,
+ * `aria-*` and `useDefaultEditableBinding` are pass-through and never need one.
+ *
+ * @param {string} root repo root.
+ * @param {{
+ *   parsed: { props: Set<string> } | null,
+ *   isMain: boolean,
+ *   inputsPath: string | null,
+ *   structureValuePath: string | null,
+ * }} entry a `byKey` entry from {@link buildComponentIndex}.
+ * @returns {string[]}
+ */
+export function missingInputs(root, entry) {
+  if (!entry.isMain || !entry.inputsPath || !entry.parsed) return [];
+  const declared = declaredInputs(root, entry.inputsPath, entry.structureValuePath);
+
+  return [...entry.parsed.props].filter((prop) => !isPassThrough(prop) && !declared.has(prop));
+}
+
+/**
+ * {@link missingInputs} over every component, paths relative to `root`.
+ *
+ * @param {string} root repo root.
+ * @returns {Promise<{ inputs: string, astro: string, prop: string }[]>}
+ */
+export async function allMissingInputs(root) {
+  const { byKey } = await buildComponentIndex(root);
+  const rows = [];
+
+  for (const entry of byKey.values()) {
+    for (const prop of missingInputs(root, entry)) {
+      rows.push({
+        inputs: relative(root, /** @type {string} */ (entry.inputsPath)),
+        astro: relative(root, entry.astroAbs),
+        prop,
+      });
+    }
+  }
+
+  return rows;
 }
