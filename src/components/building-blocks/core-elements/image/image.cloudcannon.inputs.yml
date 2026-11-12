@@ -40,6 +40,9 @@ height:
   type: number
   comment: Explicit image height in pixels.
   hidden: true
+displayWidth:
+  type: number
+  comment: Width the image renders at, in pixels. Leave empty to fill the column.
 rounded:
   type: switch
   comment: Rounds the image's corners.

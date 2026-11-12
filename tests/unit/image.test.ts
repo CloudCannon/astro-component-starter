@@ -1,7 +1,11 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import postcss, { type Rule } from "postcss";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getResponsiveWidths,
   heightForWidth,
+  imageDisplayWidthStyle,
   prepareImageData,
   resolveImageSource,
   resolveShareImage,
@@ -161,5 +165,56 @@ describe("prepareImageData source warnings", () => {
     prepareImageData({ source: "" });
 
     expect(warn).not.toHaveBeenCalled();
+  });
+});
+
+describe("imageDisplayWidthStyle", () => {
+  it("writes a positive width as the display-width custom property", () => {
+    expect(imageDisplayWidthStyle(320)).toBe("--image-display-width: 320px");
+    expect(imageDisplayWidthStyle("240")).toBe("--image-display-width: 240px");
+  });
+
+  it("writes nothing when the width is empty, zero, negative or not a number", () => {
+    for (const value of [undefined, null, "", 0, -10, "wide", Number.NaN]) {
+      expect(imageDisplayWidthStyle(value)).toBeUndefined();
+    }
+  });
+});
+
+describe("Image inner sizing", () => {
+  const source = readFileSync(
+    fileURLToPath(
+      new URL(
+        "../../src/components/building-blocks/core-elements/image/Image.astro",
+        import.meta.url
+      )
+    ),
+    "utf8"
+  );
+  const css = source.slice(source.indexOf("<style is:global>") + 17, source.indexOf("</style>"));
+  const declarations = (selector: RegExp) => {
+    const found: Record<string, string> = {};
+
+    postcss.parse(css).walkRules((rule: Rule) => {
+      if (!selector.test(rule.selector)) return;
+      rule.each((node) => {
+        if (node.type === "decl") found[node.prop] = node.value;
+      });
+    });
+
+    return found;
+  };
+
+  it("fills the column by default and caps a display width at the column", () => {
+    const inner = declarations(/^> \.image-inner$/);
+
+    expect(inner["inline-size"]).toBe("var(--image-display-width, 100%)");
+    expect(inner["max-inline-size"]).toBe("100%");
+    expect(inner.width).toBeUndefined();
+  });
+
+  it("sets the display width on the inner element, not the region root", () => {
+    expect(source).toMatch(/class:list=\{\[\s*"image-inner"[\s\S]*?style=\{displayWidthStyle\}/);
+    expect(source).toMatch(/displayWidth,\n/);
   });
 });

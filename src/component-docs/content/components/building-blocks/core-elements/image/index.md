@@ -22,4 +22,9 @@ examples:
     slugs:
       - rounded
       - rounded-not
+  - title: Display width
+    size: lg
+    slugs:
+      - display-width-fixed
+      - display-width-capped
 ---

@@ -9,6 +9,7 @@ value:
   decorative: false
   rounded: false
   aspectRatio: none
+  displayWidth:
   positionVertical: center
   positionHorizontal: center
   priority: false

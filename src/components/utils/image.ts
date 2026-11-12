@@ -386,3 +386,11 @@ export function prepareImageData({
     usePosition,
   };
 }
+
+export function imageDisplayWidthStyle(displayWidth: unknown): string | undefined {
+  const px = typeof displayWidth === "string" ? Number(displayWidth) : displayWidth;
+
+  if (typeof px !== "number" || !Number.isFinite(px) || px <= 0) return undefined;
+
+  return `--image-display-width: ${px}px`;
+}

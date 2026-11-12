@@ -1,7 +1,7 @@
 ---
 import { spaceBeforeAttr } from "@component-utils/spaceBefore.mjs";
 import { Picture } from "astro:assets";
-import { prepareImageData } from "../../../utils/image";
+import { imageDisplayWidthStyle, prepareImageData } from "../../../utils/image";
 import { isNonEmptyString } from "@component-utils/isNonEmptyString";
 
 const {
@@ -16,6 +16,7 @@ const {
   aspectRatio = "none",
   width,
   height,
+  displayWidth,
   positionVertical = "center",
   positionHorizontal = "center",
   background = false,
@@ -65,6 +66,8 @@ const preparedImage = prepareImageData({
   positionHorizontal,
 });
 
+const displayWidthStyle = imageDisplayWidthStyle(displayWidth);
+
 const effectiveSizes = priority ? sizes : `auto, ${sizes}`;
 
 const hasAlternate = isNonEmptyString(alternateSource);
@@ -111,6 +114,7 @@ if (hasAlternate) {
       rounded && "rounded",
       background && "background",
     ]}
+    style={displayWidthStyle}
   >
     {imageEntries.map(({ prepared, attrs, wrapperClass }) => {
       const img = prepared.shouldRenderOptimizedPicture ? (
@@ -164,8 +168,9 @@ if (hasAlternate) {
       }
 
       > .image-inner {
+        inline-size: var(--image-display-width, 100%);
+        max-inline-size: 100%;
         overflow: hidden;
-        width: 100%;
 
         &.ratio-square {
           aspect-ratio: var(--ratio-square);
