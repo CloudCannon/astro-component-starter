@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Content Selector takes a `navigationAlignment` input (`center`, the default, or `start`), shown when the tabs sit at the top. `start` left-aligns the tab row and, once the page script has measured it, wraps tabs onto more rows instead of scrolling; without the script the row still scrolls.
 - A Custom Section with no label takes its anchor id from its first heading, claimed from the same registry headings use, so same-page links resolve and repeated bases get a numeric suffix.
 - Hidden `element` input on Button and a `logoAlternateSource` input on Mobile Navigation, matching the props the components already read.
 - Counter takes a `groupDigits` input; turned off, a figure such as a year renders without thousands separators in both the server render and the count-up.

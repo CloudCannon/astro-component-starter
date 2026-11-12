@@ -15,3 +15,13 @@ navigationPosition:
         name: Start
       - id: top
         name: Top
+navigationAlignment:
+  type: select
+  hidden_if: navigationPosition != "top"
+  comment: How top tabs line up. Start wraps them onto more rows when they run out of room.
+  options:
+    values:
+      - id: center
+        name: Center
+      - id: start
+        name: Start

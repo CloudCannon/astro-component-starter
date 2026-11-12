@@ -108,7 +108,7 @@ iconPosition:
         name: After
 ```
 
-Field types in use: `text`, `textarea`, `markdown`, `select`, `switch`, `array`, `object`, `image`, `file`, `url`, `range`, `number`. Visibility: `hidden: true` (always), or a sibling key's truthiness — `hidden: someField` / `hidden: "!someField"`. Comparisons like `"field !== 'x'"` are not evaluated and leave the input visible. Every setting that only applies with an icon (`iconColor`, `iconPosition`, `iconBackground`) takes `hidden: "!iconName"`; `npm run lint:cms` fails a `data.icons` select whose `icon*` siblings lack it, or whose `options.preview` reads anything but `id`/`name`. For shared enums (colorScheme, spacing, icons) reference `data.*` rather than copy-pasting option lists.
+Field types in use: `text`, `textarea`, `markdown`, `select`, `switch`, `array`, `object`, `image`, `file`, `url`, `range`, `number`. Visibility: `hidden: true` (always), or a sibling key's truthiness — `hidden: someField` / `hidden: "!someField"`. `hidden` does not evaluate comparisons like `"field !== 'x'"` and leaves the input visible; write those as `hidden_if: field != "x"` (Content Selector `navigationAlignment`). Every setting that only applies with an icon (`iconColor`, `iconPosition`, `iconBackground`) takes `hidden: "!iconName"`; `npm run lint:cms` fails a `data.icons` select whose `icon*` siblings lack it, or whose `options.preview` reads anything but `id`/`name`. For shared enums (colorScheme, spacing, icons) reference `data.*` rather than copy-pasting option lists.
 
 ## Page sections: the section-wrapper `_inputs` block
 

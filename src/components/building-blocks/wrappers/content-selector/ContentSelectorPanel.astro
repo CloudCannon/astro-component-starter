@@ -16,6 +16,7 @@ const {
   selected = false,
   groupName = "content-selector-tabs",
   navigationPosition = "start",
+  navigationAlignment = "center",
   tablistLabel,
   class: className,
   _component,
@@ -45,6 +46,9 @@ const effectiveSubtextProp =
 const subtextDataAttributes = effectiveSubtextProp
   ? { "data-editable": "text", "data-prop": effectiveSubtextProp }
   : {};
+
+const tabAlignment =
+  navigationPosition === "top" && navigationAlignment !== "start" ? "center" : "start";
 ---
 
 <div
@@ -71,16 +75,13 @@ const subtextDataAttributes = effectiveSubtextProp
         size="sm"
         iconName={iconName}
         iconColor={iconColor}
-        alignmentHorizontal={navigationPosition === "top" ? "center" : "start"}
+        alignmentHorizontal={tabAlignment}
         class="content-selector-tab-heading"
         data-prop={effectiveTitleProp}
       />
       {subtext && (
         <span
-          class:list={[
-            "content-selector-tab-subtext",
-            `align-${navigationPosition === "top" ? "center" : "start"}`,
-          ]}
+          class:list={["content-selector-tab-subtext", `align-${tabAlignment}`]}
           {...subtextDataAttributes}
         >
           {subtext}

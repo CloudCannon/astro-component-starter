@@ -6,6 +6,7 @@ value:
   label: ""
   items: []
   navigationPosition: start
+  navigationAlignment: center
 preview:
   text:
     - Content Selector

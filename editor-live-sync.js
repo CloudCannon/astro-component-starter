@@ -40,6 +40,7 @@ import { setupAllVideos } from "./src/components/building-blocks/core-elements/v
 import { setupAllCodeBlocks } from "./src/components/building-blocks/core-elements/code-block/setup";
 import { setupAllScrollSteppers } from "./src/components/building-blocks/wrappers/scroll-stepper/setup";
 import { setupAllTabs } from "./src/components/utils/tabs/setup";
+import { setupWrappedTabRows } from "./src/components/building-blocks/wrappers/content-selector/setup";
 import { previewExternalMedia } from "./src/integrations/consent/editorPreview";
 import { setupAllMainNavs } from "./src/components/navigation/main-nav/setup";
 import { setupAllSearch, setupSearch } from "./src/components/navigation/search/setup";
@@ -325,6 +326,7 @@ function initNewComponents(root) {
 
   setupAllVideos(root);
   setupAllTabs(root);
+  setupWrappedTabRows(root);
   setupAllCodeBlocks(root);
   setupAllScrollSteppers(root);
   previewExternalMedia(root.parentElement ?? root);
@@ -453,6 +455,7 @@ setupAllMasonry();
 setupAllScrollDecks();
 setupAllVideos();
 setupAllTabs();
+setupWrappedTabRows();
 setupAllCodeBlocks();
 setupAllScrollSteppers();
 setupAllForms();

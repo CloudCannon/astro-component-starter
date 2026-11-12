@@ -8,6 +8,7 @@ import ContentSelectorPanel from "./ContentSelectorPanel.astro";
 const {
   items = [] as ContentSelectorItem[],
   navigationPosition = "start",
+  navigationAlignment = "center",
   spaceBefore = "default",
   class: className,
   label,
@@ -37,6 +38,8 @@ const itemRegionAttributes = effectiveChildrenProp
     }
   : {};
 
+const alignStart = navigationPosition === "top" && navigationAlignment === "start";
+
 const hasItems = items?.length > 0;
 const hasSlotContent = Astro.slots.has("default");
 
@@ -48,7 +51,11 @@ if (!_component && !hasItems && !hasSlotContent) return;
   {...htmlAttributes}
 >
   <Tabs
-    class:list={["content-selector-items", `nav-${navigationPosition}`]}
+    class:list={[
+      "content-selector-items",
+      `nav-${navigationPosition}`,
+      alignStart && "nav-align-start",
+    ]}
     data-space-before={spaceBeforeAttr(spaceBefore)}
     {...arrayDataAttributes}
   >
@@ -64,6 +71,7 @@ if (!_component && !hasItems && !hasSlotContent) return;
           selected={index === 0}
           groupName={groupName}
           navigationPosition={navigationPosition}
+          navigationAlignment={navigationAlignment}
           tablistLabel={label}
           useDefaultEditableBinding={!!effectiveChildrenProp}
           {...itemRegionAttributes}
@@ -72,6 +80,13 @@ if (!_component && !hasItems && !hasSlotContent) return;
     </slot>
   </Tabs>
 </section>
+
+<script>
+  import { onPageLoad } from "@component-utils/onPageLoad";
+  import { setupWrappedTabRows } from "./setup";
+
+  onPageLoad(() => setupWrappedTabRows());
+</script>
 
 <style is:global>
   @layer components {
@@ -291,6 +306,41 @@ if (!_component && !hasItems && !hasSlotContent) return;
             padding: 0 var(--spacing-md);
             position: sticky;
             width: 100cqi;
+          }
+        }
+
+        &.nav-top.nav-align-start {
+          grid-template-columns: 0 repeat(12, max-content) minmax(0, 1fr);
+        }
+
+        @container content-selector (width >= 640px) {
+          &.nav-top.nav-align-start {
+            .content-selector-tablist {
+              column-gap: var(--content-selector-tab-gap, 0px);
+              margin-inline-end: var(--content-selector-tab-gap, 0px);
+              row-gap: var(--content-selector-tab-row-gap, 0px);
+            }
+
+            /* Set by setup.ts once offsets are measured; until then the row scrolls. */
+            &[data-tabs-wrapped] {
+              grid-template-columns: 0 minmax(0, 1fr);
+              overflow-x: visible;
+              scroll-snap-type: none;
+
+              .content-selector-item > .content-selector-tablist {
+                align-self: start;
+                grid-column: 2;
+                justify-self: start;
+                margin-block-start: var(--content-selector-tab-offset-y, 0px);
+                margin-inline-end: 0;
+                margin-inline-start: var(--content-selector-tab-offset-x, 0px);
+                /* Without a definite width the offset margin shrinks the tab, and setup.ts
+                   then measures that shrunk width and packs a different row on each resize. */
+                max-width: 100%;
+                scroll-snap-align: none;
+                width: max-content;
+              }
+            }
           }
         }
 
