@@ -19,6 +19,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Image takes a `displayWidth` input: the width in pixels it renders at, never wider than its column. Left empty, the image fills the column as before.
 - Custom Section takes `paddingTop` and `paddingBottom` inputs on the Vertical padding scale, including its smaller steps on narrow screens. Left empty, each side follows Vertical padding.
 
+### Changed
+
+- Share cards pick each weight from the family's installed latin faces the way a browser does (CSS font matching), so a family that ships only 400 and 700, such as Tinos or PT Sans, draws its 600 text from the 700 file instead of failing the build. Fontsource packages resolve from the project root.
+
 ### Fixed
 
 - Share-card colours resolve through every variables file `src/styles/_variables.css` imports, not only `_colors.css`, so a brand colour declared in a site's own palette file no longer falls back to black or white.

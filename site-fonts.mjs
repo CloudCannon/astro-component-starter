@@ -5,9 +5,9 @@
  * - `cssVariable` values must match tokens consumed in CSS (`--font-body`, `--font-headings`).
  * - Prefer `fontProviders.fontsource()` (local via @fontsource packages) over remote providers.
  * - Use a weight range string (e.g. `"100 900"`) for variable fonts instead of discrete weights.
- * - Share cards read these families too. A site that paints only system fonts registers none and
- *   exports `shareCardFonts = { heading: "Arimo", body: "Arimo" }` instead: installed @fontsource
- *   families used for the generated share images only, never loaded on the page.
+ * - Share cards read these families too. A system-font site registers none and names in
+ *   `shareCardFonts` installed @fontsource families metric-compatible with its stack (e.g. Arimo
+ *   for Arial, Tinos for Times).
  *
  * @see https://docs.astro.build/en/guides/fonts/
  */

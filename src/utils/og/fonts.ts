@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import * as fontRegistry from "../../../site-fonts.mjs";
@@ -9,8 +9,6 @@ import * as fontRegistry from "../../../site-fonts.mjs";
  *   - Files sharing a `name` and weight overwrite each other; a subset needs a unique `name`
  *     plus `subsetOf`.
  */
-
-const require = createRequire(import.meta.url);
 
 /** Weights the card template uses. Changing one means changing the template. */
 export const BODY_WEIGHT = 400;
@@ -62,20 +60,65 @@ function familyFor(role: keyof CardFontFamilies, cssVariable: string): string {
   return entry.name;
 }
 
-/** Static faces only: the card renderer can't use Astro's variable-weight font files. */
-function fontsourceFace(family: string, weight: number): Buffer {
-  const slug = kebab(family);
-  const specifier = `@fontsource/${slug}/files/${slug}-latin-${weight}-normal.woff2`;
+export function matchWeight(available: number[], wanted: number): number | null {
+  const sorted = [...new Set(available)].sort((a, b) => a - b);
+  const lighter = sorted.filter((weight) => weight < wanted).reverse();
+
+  if (wanted >= 400 && wanted <= 500) {
+    return (
+      sorted.find((weight) => weight >= wanted && weight <= 500) ??
+      lighter[0] ??
+      sorted.find((weight) => weight > 500) ??
+      null
+    );
+  }
+
+  if (wanted < 400) {
+    return (
+      sorted.filter((weight) => weight <= wanted).at(-1) ??
+      sorted.find((weight) => weight > wanted) ??
+      null
+    );
+  }
+
+  return sorted.find((weight) => weight >= wanted) ?? lighter[0] ?? null;
+}
+
+function installedLatinFaces(root: string, slug: string): Map<number, string> {
+  const faces = new Map<number, string>();
+  const pattern = new RegExp(`^${slug}-latin-(\\d+)-normal\\.woff2$`);
 
   try {
-    return readFileSync(require.resolve(specifier));
+    const entry = createRequire(path.join(root, "package.json")).resolve(`@fontsource/${slug}`);
+    const directory = path.join(path.dirname(entry), "files");
+
+    for (const file of readdirSync(directory)) {
+      const weight = file.match(pattern)?.[1];
+
+      if (weight) faces.set(Number(weight), path.join(directory, file));
+    }
   } catch {
+    return faces;
+  }
+
+  return faces;
+}
+
+/** Static faces only: the card renderer can't use Astro's variable-weight font files. */
+function fontsourceFace(root: string, family: string, weight: number): Buffer {
+  const slug = kebab(family);
+  const faces = installedLatinFaces(root, slug);
+  const matched = matchWeight([...faces.keys()], weight);
+
+  if (matched === null) {
     throw new Error(
-      `[og] Share cards need ${family} ${weight} but ${specifier} is not installed. ` +
-        `Run "npm i @fontsource/${slug}" (then "npm run deps:sync"), or change the ` +
+      `[og] Share cards need ${family} ${weight} but @fontsource/${slug} (latin, normal) is not ` +
+        `installed. Run "npm i @fontsource/${slug}" (then "npm run deps:sync"), or change the ` +
         `family in site-fonts.mjs. Without it the text renders in a fallback face.`
     );
   }
+
+  return readFileSync(faces.get(matched)!);
 }
 
 export function cardFontFamilies(): CardFontFamilies {
@@ -89,9 +132,13 @@ export function cardFonts(root: string): CardFont[] {
   const { heading, body } = cardFontFamilies();
 
   return [
-    { name: body, data: fontsourceFace(body, BODY_WEIGHT), weight: BODY_WEIGHT },
-    { name: body, data: fontsourceFace(body, BODY_STRONG_WEIGHT), weight: BODY_STRONG_WEIGHT },
-    { name: heading, data: fontsourceFace(heading, HEADING_WEIGHT), weight: HEADING_WEIGHT },
+    { name: body, data: fontsourceFace(root, body, BODY_WEIGHT), weight: BODY_WEIGHT },
+    {
+      name: body,
+      data: fontsourceFace(root, body, BODY_STRONG_WEIGHT),
+      weight: BODY_STRONG_WEIGHT,
+    },
+    { name: heading, data: fontsourceFace(root, heading, HEADING_WEIGHT), weight: HEADING_WEIGHT },
     // Last, so it only fills gaps. COLR, not bitmap: Takumi silently draws nothing for CBDT/CBLC.
     {
       name: `${EMOJI_FAMILY}-twemoji`,
