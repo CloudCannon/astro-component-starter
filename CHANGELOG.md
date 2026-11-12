@@ -26,6 +26,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `npm run lint:inputs`, part of `npm run check`: one `FAIL <inputs file>  <prop>` row for each prop a component reads that no input declares. The rule lives in `scripts/lib/componentModel.mjs` as `missingInputs` / `allMissingInputs`, and the input-coverage unit test asserts over the same function.
 - `npm run test:css-prune`: builds once, renders every page at three viewports in both schemes, records every class any element carries from document start through a scroll and the parity drive, and re-runs the pruner's own keep decision over the blocks each page lacks. A block that a runtime-assembled or third-party class needs fails with the class to add to `pruneCss({ alwaysKeep })`. About a minute on the starter, against `test:css-parity`'s exhaustive comparison, which stays as the proof of the pruner itself. CI runs it in the browser job. `scripts/build/pruneCss.mjs` exports the decision as `liveBlocks`, with `classesFromMarkup` and `classesFromScript`; the built output is unchanged.
 
+### Changed
+
+- `test:css-parity` loads each page in the unpruned and pruned builds at the same time, and compares several pages at once, each in its own pair of browser contexts (`CSS_PARITY_WORKERS`, default half the CPU count). It reports the same mismatches as before, in the same order, in a fraction of the time.
+
 ### Fixed
 
 - `docs:check` passes a site that has no `src/component-docs/content/components` directory, such as one with the component docs removed, instead of failing `npm run check` as an empty run. A directory that exists but yields nothing to check still fails.

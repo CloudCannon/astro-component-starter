@@ -7,11 +7,13 @@
  * CSS_PARITY_LIMIT=n   compare only the first n pages.
  * CSS_PARITY_ONLY=str  compare only pages whose URL contains str.
  * CSS_PARITY_EDITOR=1  load `components-full.<hash>.css` into pruned pages, as editor mode does.
+ * CSS_PARITY_WORKERS=n pages compared at once, each in its own pair of contexts (default: CPUs / 2).
  */
 import { drive } from "./lib/drive.mjs";
 import { serveDist, launchBrowser } from "./lib/servedDist.mjs";
 import postcss from "postcss";
 import { readdir, readFile } from "node:fs/promises";
+import { availableParallelism } from "node:os";
 import { join, relative, sep } from "node:path";
 
 const PSEUDOS = [null, "::before", "::after", "::marker", "::placeholder"];
@@ -202,10 +204,93 @@ let urls = (await pagePaths(prunedDir))
 if (process.env.CSS_PARITY_ONLY) urls = urls.filter((u) => u.includes(process.env.CSS_PARITY_ONLY));
 if (process.env.CSS_PARITY_LIMIT) urls = urls.slice(0, Number(process.env.CSS_PARITY_LIMIT));
 
+const workers = Math.max(
+  1,
+  Number(process.env.CSS_PARITY_WORKERS) || Math.floor(availableParallelism() / 2)
+);
+
 let comparisons = 0;
-let props = null;
 const failures = [];
 const started = Date.now();
+
+const probe = await browser.newPage();
+
+await probe.goto(a.baseUrl + urls[0], { waitUntil: "networkidle" });
+const props = await probe.evaluate(expandProps, [...declared]);
+
+await probe.close();
+
+async function newPair(opts) {
+  const [ca, cb] = await Promise.all([browser.newContext(opts), browser.newContext(opts)]);
+
+  await Promise.all([ca.addInitScript(installValueOf), cb.addInitScript(installValueOf)]);
+  if (process.env.CSS_PARITY_EDITOR) {
+    await cb.addInitScript((file) => {
+      addEventListener(
+        "DOMContentLoaded",
+        () => {
+          const full = document.createElement("style");
+
+          full.dataset.parityIgnore = "";
+          full.textContent = `@import url("/_astro/${file}");`;
+          document.head.append(full);
+        },
+        { once: true }
+      );
+    }, fullSheetFile);
+  }
+  const [pa, pb] = await Promise.all([ca.newPage(), cb.newPage()]);
+
+  return { ca, cb, pa, pb };
+}
+
+async function comparePage({ pa, pb }, url, tagBase) {
+  const found = [];
+
+  for (const phase of ["static", "driven"]) {
+    const visit = async (page, base) => {
+      if (phase === "static") {
+        await page.goto(base + url, { waitUntil: "networkidle" });
+        await page.evaluate(() => document.fonts.ready.then(() => true));
+      } else {
+        await page.evaluate(drive);
+      }
+      await page.evaluate(settle);
+      return page.evaluate(capture, { pseudos: PSEUDOS, props });
+    };
+
+    const [ra, rb] = await Promise.all([visit(pa, a.baseUrl), visit(pb, b.baseUrl)]);
+    const tag = { ...tagBase, url, phase };
+
+    if (ra.count !== rb.count) {
+      found.push({ ...tag, kind: "element count", left: ra.count, right: rb.count });
+      continue;
+    }
+    // scrollHeight rounds a fractional height; element boxes are compared exactly below.
+    if (Math.abs(ra.scrollHeight - rb.scrollHeight) > 1) {
+      found.push({
+        ...tag,
+        kind: "document height",
+        left: ra.scrollHeight,
+        right: rb.scrollHeight,
+      });
+    }
+    comparisons += ra.rows.length;
+
+    for (let i = 0; i < ra.rows.length; i++) {
+      if (ra.rows[i] === rb.rows[i]) continue;
+      const args = { index: i, pseudos: PSEUDOS, props };
+      const [da, db] = await Promise.all([pa.evaluate(detail, args), pb.evaluate(detail, args)]);
+      const diffs = Object.keys(da.style)
+        .filter((k) => da.style[k] !== db.style[k])
+        .map((k) => `${k}: ${da.style[k]}  ->  ${db.style[k]}`);
+
+      if (!diffs.length) continue;
+      found.push({ ...tag, element: da.path + (da.pseudo ?? ""), diffs });
+    }
+  }
+  return found;
+}
 
 for (const viewport of VIEWPORTS) {
   for (const scheme of ["light", "dark"]) {
@@ -215,78 +300,20 @@ for (const viewport of VIEWPORTS) {
       reducedMotion: "reduce",
       deviceScaleFactor: 1,
     };
-    const [ca, cb] = await Promise.all([browser.newContext(opts), browser.newContext(opts)]);
+    const queue = [...urls];
+    const perUrl = new Map();
 
-    await Promise.all([ca.addInitScript(installValueOf), cb.addInitScript(installValueOf)]);
-    const [pa, pb] = await Promise.all([ca.newPage(), cb.newPage()]);
+    const lane = async () => {
+      const pair = await newPair(opts);
 
-    if (process.env.CSS_PARITY_EDITOR) {
-      await pb.addInitScript((file) => {
-        addEventListener(
-          "DOMContentLoaded",
-          () => {
-            const full = document.createElement("style");
-
-            full.dataset.parityIgnore = "";
-            full.textContent = `@import url("/_astro/${file}");`;
-            document.head.append(full);
-          },
-          { once: true }
-        );
-      }, fullSheetFile);
-    }
-
-    for (const url of urls) {
-      for (const phase of ["static", "driven"]) {
-        const visit = async (page, base) => {
-          if (phase === "static") {
-            await page.goto(base + url, { waitUntil: "networkidle" });
-            await page.evaluate(() => document.fonts.ready.then(() => true));
-            if (!props) props = await page.evaluate(expandProps, [...declared]);
-          } else {
-            await page.evaluate(drive);
-          }
-          await page.evaluate(settle);
-          return page.evaluate(capture, { pseudos: PSEUDOS, props });
-        };
-
-        const ra = await visit(pa, a.baseUrl);
-        const rb = await visit(pb, b.baseUrl);
-
-        const tag = { url, viewport: viewport.name, scheme, phase };
-
-        if (ra.count !== rb.count) {
-          failures.push({ ...tag, kind: "element count", left: ra.count, right: rb.count });
-          continue;
-        }
-        // scrollHeight rounds a fractional height; element boxes are compared exactly below.
-        if (Math.abs(ra.scrollHeight - rb.scrollHeight) > 1) {
-          failures.push({
-            ...tag,
-            kind: "document height",
-            left: ra.scrollHeight,
-            right: rb.scrollHeight,
-          });
-        }
-        comparisons += ra.rows.length;
-
-        for (let i = 0; i < ra.rows.length; i++) {
-          if (ra.rows[i] === rb.rows[i]) continue;
-          const args = { index: i, pseudos: PSEUDOS, props };
-          const [da, db] = await Promise.all([
-            pa.evaluate(detail, args),
-            pb.evaluate(detail, args),
-          ]);
-          const diffs = Object.keys(da.style)
-            .filter((k) => da.style[k] !== db.style[k])
-            .map((k) => `${k}: ${da.style[k]}  ->  ${db.style[k]}`);
-
-          if (!diffs.length) continue;
-          failures.push({ ...tag, element: da.path + (da.pseudo ?? ""), diffs });
-        }
+      for (let url = queue.shift(); url !== undefined; url = queue.shift()) {
+        perUrl.set(url, await comparePage(pair, url, { viewport: viewport.name, scheme }));
       }
-    }
-    await Promise.all([ca.close(), cb.close()]);
+      await Promise.all([pair.ca.close(), pair.cb.close()]);
+    };
+
+    await Promise.all(Array.from({ length: Math.min(workers, urls.length) }, lane));
+    for (const url of urls) failures.push(...perUrl.get(url));
     console.log(
       `  ${viewport.name}/${scheme}: ${urls.length} pages, ${failures.length} mismatches so far ` +
         `(${((Date.now() - started) / 1000).toFixed(0)}s)`
