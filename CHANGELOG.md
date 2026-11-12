@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `docs:check` passes a site that has no `src/component-docs/content/components` directory, such as one with the component docs removed, instead of failing `npm run check` as an empty run. A directory that exists but yields nothing to check still fails.
 - Share-card colours resolve through every variables file `src/styles/_variables.css` imports, not only `_colors.css`, so a brand colour declared in a site's own palette file no longer falls back to black or white.
 - Component keys split on letter/digit boundaries (`TextBlock2col` is `text-block-2-col`), so a digit-bearing component resolves to its directory instead of rendering nothing.
 - Text's first/last-child margin resets no longer use `!important`, so later layers can set an edge margin.

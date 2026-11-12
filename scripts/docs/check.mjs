@@ -1,13 +1,21 @@
 // Lint `src/component-docs/content/components` (index.md, examples/*.md, `slots:`
 // overrides) against the components it documents. FAILs exit 1; WARNs never fail.
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { glob } from "glob";
 import { frontmatter, allowedPropKeys, buildComponentIndex } from "../lib/componentModel.mjs";
 
-const root = join(dirname(new URL(import.meta.url).pathname), "..", "..");
+const rootArg = process.argv.find((arg) => arg.startsWith("--root="));
+const root = rootArg
+  ? resolve(rootArg.slice("--root=".length))
+  : join(dirname(new URL(import.meta.url).pathname), "..", "..");
 const rel = (p) => relative(root, p);
 const contentRoot = join(root, "src", "component-docs", "content", "components");
+
+if (!existsSync(contentRoot)) {
+  console.log("no component docs in this site — nothing to check");
+  process.exit(0);
+}
 
 const fails = [];
 const warns = [];

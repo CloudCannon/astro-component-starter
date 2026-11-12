@@ -30,7 +30,7 @@ Run `npm run check` before claiming any work done. It chains 15 steps, in order:
 - `lint:roots` — fails on prop-driven `class`/`style`/`data-*` on a component root CloudCannon can make a region root (the editor's re-render keeps the root, so the attribute goes stale).
 - `lint:inputs` — fails on a prop a component destructures that no input declares; make it a `hidden: true` input when a parent sets it.
 - `lint:nesting` — enforces the two-tier slot policy for the CloudCannon `*Sections` picker contexts.
-- `docs:check` — lints the docs-authoring layer (`src/component-docs/content/components`) against the components it documents.
+- `docs:check` — lints the docs-authoring layer (`src/component-docs/content/components`) against the components it documents. A site with no `src/component-docs/content/components` directory has nothing to check and passes.
 - `lint:schema` — validates `cloudcannon.config.yml` and every `*.cloudcannon.*.yml` / structures file against the official CloudCannon JSON Schemas.
 - `check:placeholders` — warns on placeholder site URLs and privacy-policy text; add `--strict` to make it an error (the production gate).
 
