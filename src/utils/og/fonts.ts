@@ -1,7 +1,9 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import * as fontRegistry from "../../../site-fonts.mjs";
+import { fontFileFacts } from "./fontFile.js";
 
 /**
  * Two silent Takumi failures:
@@ -36,16 +38,29 @@ export interface CardFontFamilies {
 /** Fontsource package slug (`"Noto Sans JP"` → `"noto-sans-jp"`); shared with `coverage.ts`. */
 export const kebab = (name: string) => name.trim().toLowerCase().replace(/\s+/g, "-");
 
-type ShareCardFonts = Partial<Record<keyof CardFontFamilies, string>>;
+type Role = keyof CardFontFamilies;
+type ShareCardFonts = Partial<Record<Role, string>>;
+type FontSource = string | URL | { url: string | URL };
 
-function familyFor(role: keyof CardFontFamilies, cssVariable: string): string {
+interface LocalVariant {
+  weight?: number | string;
+  style?: string;
+  src: FontSource[];
+}
+
+interface RoleFont {
+  family: string;
+  variants?: LocalVariant[];
+}
+
+function roleFont(role: Role, cssVariable: string): RoleFont {
   const registry = fontRegistry as {
-    siteFonts: { name: string; cssVariable: string }[];
+    siteFonts: { name: string; cssVariable: string; options?: { variants?: LocalVariant[] } }[];
     shareCardFonts?: ShareCardFonts;
   };
   const pinned = registry.shareCardFonts?.[role];
 
-  if (typeof pinned === "string" && pinned.trim()) return pinned.trim();
+  if (typeof pinned === "string" && pinned.trim()) return { family: pinned.trim() };
 
   const entry = registry.siteFonts.find((font) => font.cssVariable === cssVariable);
 
@@ -57,7 +72,11 @@ function familyFor(role: keyof CardFontFamilies, cssVariable: string): string {
     );
   }
 
-  return entry.name;
+  const variants = entry.options?.variants;
+
+  return Array.isArray(variants) && variants.length > 0
+    ? { family: entry.name, variants }
+    : { family: entry.name };
 }
 
 export function matchWeight(available: number[], wanted: number): number | null {
@@ -121,24 +140,98 @@ function fontsourceFace(root: string, family: string, weight: number): Buffer {
   return readFileSync(faces.get(matched)!);
 }
 
-export function cardFontFamilies(): CardFontFamilies {
+const NAMED_WEIGHTS: Record<string, number> = { normal: 400, bold: 700 };
+
+const sourceUrl = (source: FontSource) =>
+  (typeof source === "string" || source instanceof URL ? source : source.url).toString();
+
+// Must resolve `src` as Astro's local provider does, or cards read a file the page never loads.
+function sourcePath(root: string, url: string): string {
+  try {
+    return createRequire(path.join(root, "package.json")).resolve(url);
+  } catch {
+    return fileURLToPath(new URL(url, pathToFileURL(path.join(root, path.sep))));
+  }
+}
+
+// A range is no proof of a variable file (static faces ship as "400 700"); `fvar` decides.
+function declaredWeight(weight: LocalVariant["weight"]): number | null {
+  if (typeof weight === "number") return weight;
+
+  const token = weight?.trim().split(/\s+/)[0] ?? "";
+
+  return NAMED_WEIGHTS[token] ?? (Number.parseInt(token, 10) || null);
+}
+
+function localFace(
+  root: string,
+  role: Role,
+  { family, variants }: Required<RoleFont>,
+  weight: number
+): Buffer {
+  const faces = variants.flatMap((variant) => {
+    const url = sourceUrl(variant.src[0]);
+    const file = sourcePath(root, url);
+    const declared = declaredWeight(variant.weight);
+    const inferred = declared && variant.style ? null : fontFileFacts(readFileSync(file));
+    const italic = variant.style ? variant.style !== "normal" : inferred?.italic;
+    const faceWeight = declared ?? inferred?.weight;
+
+    return italic || !faceWeight ? [] : [{ weight: faceWeight, url, file }];
+  });
+  const matched = matchWeight(
+    faces.map((face) => face.weight),
+    weight
+  );
+  const face = faces.find((candidate) => candidate.weight === matched);
+
+  if (!face) {
+    throw new Error(
+      `[og] Share cards need ${family} ${weight} but its site-fonts.mjs variants have no ` +
+        `normal-style face. Add one, or name an installed @fontsource family in shareCardFonts.${role}.`
+    );
+  }
+
+  const data = readFileSync(face.file);
+
+  if (fontFileFacts(data).variable) {
+    throw new Error(
+      `[og] ${family} ${face.url} is a variable font; share cards need static faces. ` +
+        `Name an installed @fontsource family in shareCardFonts.${role}.`
+    );
+  }
+
+  return data;
+}
+
+function roleFonts(): Record<Role, RoleFont> {
   return {
-    heading: familyFor("heading", "--font-headings"),
-    body: familyFor("body", "--font-body"),
+    heading: roleFont("heading", "--font-headings"),
+    body: roleFont("body", "--font-body"),
   };
 }
 
+export function cardFontFamilies(): CardFontFamilies {
+  const { heading, body } = roleFonts();
+
+  return { heading: heading.family, body: body.family };
+}
+
 export function cardFonts(root: string): CardFont[] {
-  const { heading, body } = cardFontFamilies();
+  const fonts = roleFonts();
+  const face = (role: Role, weight: number): CardFont => {
+    const { family, variants } = fonts[role];
+    const data = variants
+      ? localFace(root, role, { family, variants }, weight)
+      : fontsourceFace(root, family, weight);
+
+    return { name: family, data, weight };
+  };
 
   return [
-    { name: body, data: fontsourceFace(root, body, BODY_WEIGHT), weight: BODY_WEIGHT },
-    {
-      name: body,
-      data: fontsourceFace(root, body, BODY_STRONG_WEIGHT),
-      weight: BODY_STRONG_WEIGHT,
-    },
-    { name: heading, data: fontsourceFace(root, heading, HEADING_WEIGHT), weight: HEADING_WEIGHT },
+    face("body", BODY_WEIGHT),
+    face("body", BODY_STRONG_WEIGHT),
+    face("heading", HEADING_WEIGHT),
     // Last, so it only fills gaps. COLR, not bitmap: Takumi silently draws nothing for CBDT/CBLC.
     {
       name: `${EMOJI_FAMILY}-twemoji`,

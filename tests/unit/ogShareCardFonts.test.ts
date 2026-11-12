@@ -1,11 +1,26 @@
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import sharp from "sharp";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { cardFontFamilies, cardFonts, matchWeight } from "../../src/utils/og/fonts";
 
+interface Entry {
+  name: string;
+  cssVariable: string;
+  options?: { variants: { weight?: number | string; style?: string; src: string[] }[] };
+}
+
 const registry = vi.hoisted(() => ({
-  siteFonts: [] as { name: string; cssVariable: string }[],
+  siteFonts: [] as Entry[],
   shareCardFonts: undefined as Record<string, string> | undefined,
 }));
 
@@ -100,5 +115,125 @@ describe("share-card fonts from a family without every card weight", () => {
     expect(() => cardFonts(root)).toThrow(
       /Share cards need Absent Family 400 but @fontsource\/absent-family .* is not installed/
     );
+  });
+});
+
+describe("share-card fonts from a local() entry's own files", () => {
+  const INTER = path.join(process.cwd(), "node_modules/@fontsource/inter/files");
+  const local = (name: string, cssVariable: string, variants: [number, string][]): Entry => ({
+    name,
+    cssVariable,
+    options: {
+      variants: variants.map(([weight, src]) => ({ weight, style: "normal", src: [src] })),
+    },
+  });
+
+  it("matches each card weight to the variant files, ahead of any Fontsource package", () => {
+    const variants: [number, string][] = [
+      [400, "./node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2"],
+      [700, "@fontsource/inter/files/inter-latin-700-normal.woff2"],
+    ];
+
+    registry.siteFonts = [
+      local("Brand Sans", "--font-body", variants),
+      local("Brand Sans", "--font-headings", variants),
+    ];
+
+    const faces = cardFonts(process.cwd()).filter((font) => font.name === "Brand Sans");
+    const file = (weight: number) =>
+      readFileSync(path.join(INTER, `inter-latin-${weight}-normal.woff2`));
+
+    expect(faces.map((font) => font.weight)).toEqual([400, 600, 700]);
+    expect(faces[0].data.equals(file(400))).toBe(true);
+    expect(faces[1].data.equals(file(700))).toBe(true);
+    expect(faces[2].data.equals(file(700))).toBe(true);
+  });
+
+  it("reads weight and style from the file when a variant leaves them unset, as Astro does", () => {
+    const variant = (file: string) => ({ src: [path.join(INTER, file)] });
+    const entry = (cssVariable: string): Entry => ({
+      name: "Brand Sans",
+      cssVariable,
+      options: {
+        variants: [
+          variant("inter-latin-700-italic.woff2"),
+          variant("inter-latin-400-normal.woff2"),
+          variant("inter-latin-700-normal.woff"),
+        ],
+      },
+    });
+
+    registry.siteFonts = [entry("--font-body"), entry("--font-headings")];
+
+    const faces = cardFonts(process.cwd()).filter((font) => font.name === "Brand Sans");
+    const bold = readFileSync(path.join(INTER, "inter-latin-700-normal.woff"));
+
+    expect(
+      faces[0].data.equals(readFileSync(path.join(INTER, "inter-latin-400-normal.woff2")))
+    ).toBe(true);
+    expect(faces[1].data.equals(bold)).toBe(true);
+    expect(faces[2].data.equals(bold)).toBe(true);
+  });
+
+  it("refuses a variable file and points at shareCardFonts", () => {
+    const variable = "./tests/unit/fixtures/og-fonts/variable-wght.woff2";
+
+    registry.siteFonts = [
+      local("Brand Sans", "--font-body", [[400, variable]]),
+      local("Brand Sans", "--font-headings", [[700, variable]]),
+    ];
+
+    expect(() => cardFonts(process.cwd())).toThrow(
+      `[og] Brand Sans ${variable} is a variable font; share cards need static faces. ` +
+        `Name an installed @fontsource family in shareCardFonts.body.`
+    );
+  });
+
+  it("renders a card from WOFF1 files with the same glyphs as their WOFF2 twins", async () => {
+    const root = mkdtempSync(path.join(tmpdir(), "og-woff-"));
+
+    symlinkSync(path.join(process.cwd(), "src"), path.join(root, "src"));
+
+    const render = async (extension: "woff" | "woff2") => {
+      const variants: [number, string][] = [400, 600, 700].map((weight) => [
+        weight,
+        path.join(INTER, `inter-latin-${weight}-normal.${extension}`),
+      ]);
+
+      registry.siteFonts = [
+        local("Brand Sans", "--font-body", variants),
+        local("Brand Sans", "--font-headings", variants),
+      ];
+      vi.resetModules();
+
+      const { renderCard } = await import("../../src/utils/og/render");
+      const png = await renderCard(
+        {
+          title: "Brand face from WOFF1",
+          description: "Body text",
+          siteName: "Site",
+          siteUrl: "example.com",
+        },
+        root
+      );
+
+      return sharp(png).raw().toBuffer();
+    };
+
+    try {
+      const woff = await render("woff");
+      const woff2 = await render("woff2");
+
+      expect(woff.length).toBe(1200 * 630 * 3);
+      const largestDifference = woff.reduce(
+        (largest, value, index) => Math.max(largest, Math.abs(value - woff2[index])),
+        0
+      );
+
+      // Antialiasing differs by a few levels; a substituted face differs by full contrast.
+      expect(largestDifference).toBeLessThan(64);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

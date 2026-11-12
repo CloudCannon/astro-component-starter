@@ -101,6 +101,7 @@ Use this only for a font not published on Fontsource (e.g. a licensed brand type
    ```js
    { weight: "100 900", style: "normal", src: ["./src/assets/fonts/BrandSans-Variable.woff2"] }
    ```
+3. **Share cards render from these same files** unless `shareCardFonts` names that role: each card weight (400, 600, 700) takes the variant a browser would pick for it. A variable file can't feed them, so the build fails and asks for an installed `@fontsource` family in `shareCardFonts` instead.
 
 ## Required weights
 

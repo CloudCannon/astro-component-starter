@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `site-fonts.mjs` can export `shareCardFonts` (`{ heading, body }`, installed @fontsource families) for the generated share images. A site that paints only system fonts registers no page family and names a metric-compatible one here (Arimo for an Arial/Helvetica stack); the page never loads it.
 - Image takes a `displayWidth` input: the width in pixels it renders at, never wider than its column. Left empty, the image fills the column as before.
 - Custom Section takes `paddingTop` and `paddingBottom` inputs on the Vertical padding scale, including its smaller steps on narrow screens. Left empty, each side follows Vertical padding.
+- Share cards for a `fontProviders.local()` role render from that entry's own variant files (woff2, woff, ttf or otf), so a proprietary brand face reaches the cards with nothing to install. `shareCardFonts` still wins over them. A variable file stops the build and names `shareCardFonts` as the fix.
 
 ### Changed
 
