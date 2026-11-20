@@ -53,7 +53,7 @@ progressStyle:
 stepHeight:
   type: select
   label: Scroll state height
-  comment: Scroll distance per step. Content is about a third of a screen; Screen is a full one.
+  comment: Scroll distance per step. Content is the step's own height plus a little room; Screen is a full screen.
   options:
     values:
       - id: screen

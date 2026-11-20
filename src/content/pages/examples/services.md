@@ -136,7 +136,8 @@ pageSections:
                         level: h3
                         size: xs
                       - _component: building-blocks/core-elements/simple-text
-                        text: Interviews with the people who will use and edit the site, and a review of
+                        text:
+                          Interviews with the people who will use and edit the site, and a review of
                           your analytics.
                         size: sm
                   - image: ''

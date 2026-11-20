@@ -8,9 +8,10 @@ _enabled_editors:
   - content
   - visual
 ---
+
 # Privacy policy
 
-*(This is a template policy for you to adapt.)*
+_(This is a template policy for you to adapt.)_
 
 This page explains what this site loads, what choices visitors have, and how to contact the site owner about privacy.
 

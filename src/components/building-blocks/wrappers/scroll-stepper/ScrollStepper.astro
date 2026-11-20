@@ -169,6 +169,7 @@ if (!_component && !hasSteps) return;
       --scroll-stepper-panel-aspect-ratio: auto;
       --scroll-stepper-progress-height: var(--border-width-lg);
       --scroll-stepper-dot-size: 8px;
+      --scroll-stepper-step-spacing: var(--spacing-none);
       --scroll-stepper-content-transition-duration: var(--animation-normal);
       --scroll-stepper-media-transition-duration: 1s;
 
@@ -289,7 +290,7 @@ if (!_component && !hasSteps) return;
       }
 
       .scroll-stepper-steps.height-content > .scroll-stepper-step {
-        min-height: 30dvh;
+        padding-block: var(--scroll-stepper-step-spacing);
       }
 
       .scroll-stepper-progress {

@@ -834,7 +834,9 @@ const tests = [
 
       assert(onScreen, "mobile nav is marked open but is not positioned on screen");
 
-      await page.locator("nav.mobile .mobile-close").click();
+      // Playwright judges a `<label for>` by its control, and the checkbox sits in the page
+      // the open nav marks inert; a real click lands on the label, whose own handler closes.
+      await page.locator("nav.mobile .mobile-close").click({ force: true });
       await page.waitForFunction(
         () => document.querySelector("nav.mobile")?.getAttribute("aria-hidden") === "true"
       );
@@ -1954,7 +1956,7 @@ const tests = [
           ).length,
           visibleMessages: scenes.filter((scene) => getComputedStyle(scene).opacity === "1").length,
           sticky: getComputedStyle(stepper.querySelector(".scroll-stepper-media")).position,
-          heights: scenes.map((scene) => getComputedStyle(scene).minHeight),
+          heights: scenes.map((scene) => scene.getBoundingClientRect().height),
           progress: Number(getComputedStyle(stepper).getPropertyValue("--scroll-stepper-progress")),
           activeMessageCenter:
             scenes[0].querySelector(".scroll-stepper-step-content").getBoundingClientRect().y +
@@ -1986,8 +1988,8 @@ const tests = [
         `expected one visible bar-progress message, found ${desktop.visibleMessages}`
       );
       assert(
-        desktop.heights.every((height) => height !== "0px"),
-        `screen scenes have no minimum height: ${desktop.heights.join(", ")}`
+        desktop.heights.every((height) => height > 0),
+        `scenes reserve no scroll distance: ${desktop.heights.join(", ")}`
       );
       assert(desktop.progress === 0, `the progress bar should start empty: ${desktop.progress}`);
       assert(
