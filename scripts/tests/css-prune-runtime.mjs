@@ -15,6 +15,7 @@ import { join, relative, sep } from "node:path";
 import postcss from "postcss";
 import { classesFromMarkup, classesFromScript, liveBlocks } from "../build/pruneCss.mjs";
 import { drive } from "./lib/drive.mjs";
+import { landedOn } from "./lib/landedPage.mjs";
 import { launchBrowser, serveDist } from "./lib/servedDist.mjs";
 
 const PRUNABLE_LAYERS = new Set(["components", "page-sections"]);
@@ -174,10 +175,10 @@ async function work() {
     await tab.evaluate(scrollThrough);
     await tab.evaluate(drive);
     await tab.waitForTimeout(100);
-    const landed = new URL(tab.url()).pathname;
-
-    if (landed !== job.page.url) {
-      throw new Error(`${job.page.url} navigated to ${landed}; its classes would be misattributed`);
+    if (!landedOn(server.baseUrl, job.page.url, tab.url())) {
+      throw new Error(
+        `${job.page.url} navigated to ${new URL(tab.url()).pathname}; its classes would be misattributed`
+      );
     }
     const seen = runtime.get(job.page.url);
 
